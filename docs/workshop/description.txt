@@ -1,10 +1,16 @@
-[h1]Example Mod[/h1]
+[h1]Flesh and Fear[/h1]
 
-What the mod does, in a sentence or two. Replace this text before the first release (docs/steam-workshop.md, This mod's page).
+A survival mod where body and mind weigh the same: the world can kill you, and it marks you.
 
 [h2]Features[/h2]
 [list]
-[*]One line for each thing a player gets.
+[*]Thirst: a canteen worn on the hip, foul water to boil, wells, rain, companions that share.
+[*]Cold and heat by region and hour: wet clothes, fires, shelter, hot tea, a cooling cloth. Limbs freeze little by little and may have to go.
+[*]Stress and panic: people remember what hurt them, fear it, and run when it is too much.
+[*]Three slow moods that add up: confident, anxious, gloomy.
+[*]Comfort a companion, or hold water to the mouth of one who is down.
+[*]Small icons that fill up, explained on hover, and breathing and shivering you can hear.
+[*]Light, Normal and Brutal difficulty.
 [/list]
 
 [h2]Install[/h2]

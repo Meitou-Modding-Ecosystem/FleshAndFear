@@ -1,32 +1,70 @@
+![Flesh and Fear: your body can break, so can your mind](docs/images/cover.jpg)
+
 # Flesh and Fear
 
-A [MeitouClient](https://github.com/Meitou-Modding-Ecosystem/MeitouClient) code mod for Kenshi, in development: a survival mod where body and mind
-weigh the same. Thirst, cold and heat can kill; stress, panic, memories and moods mark a person. GPL-3.0-or-later. How it works, with the numbers:
-[docs/flesh-and-fear.md](docs/flesh-and-fear.md). Animations wanted: [docs/flesh-and-fear-animations.md](docs/flesh-and-fear-animations.md).
+A survival mod for Kenshi where body and mind weigh the same. The world can kill you, and it marks you.
 
-- Build and run locally with Visual Studio, VS Code or the terminal (this repo's engine or the installed launcher, deployed to the game): [docs/play.md](docs/play.md).
-- Setting up the repos on your machine: [docs/local-development.md](docs/local-development.md).
-- Instructing agents on a change that spans repos: [docs/agents-across-repos.md](docs/agents-across-repos.md).
-- Agent rules for the engine pin, versions, CI and releases: [CLAUDE.md](CLAUDE.md) (same as `AGENTS.md`); step-by-step procedures:
-  `.claude/skills/meitou-engine-release`.
-- Checking a built mod against the newest Meitou release (CI does it on every PR): [docs/refcheck.md](docs/refcheck.md).
-- Publishing the mod to the Steam Workshop for the first time, then on every release: [docs/steam-workshop.md](docs/steam-workshop.md).
-- Publishing each release to Nexus Mods too (optional, with the author's own key; Actions, "Check Nexus setup" checks it):
-  [GutenStructure docs/nexus-mods.md](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/nexus-mods.md).
-- Turning `.glb` models (Meshy, Hi3D, Blender) into buildable structures, no FCS needed: [docs/structures.md](docs/structures.md);
-  getting a generated model's polycount, size and textures right first: [docs/model-prep.md](docs/model-prep.md).
+**[Download the test build](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/tag/flesh-and-fear-beta)** ·
+[How it works, with the numbers](docs/flesh-and-fear.md) · [Report a problem](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/issues)
 
-## Numbers` below.
-   In `.github/workflows/release.yml` set the tag prefix, and `mod-folder` and `slug` in both the `release` and `nexus` jobs
-   (`<mod-name>`, as in the tag `<mod-name>-v<version>`).
-   Replace the line in `<Mod>/changes.json`: the What's new window players see after an update
-   ([what's new](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/whats-new.md)). Each version bump that changes what players
-   get adds an entry at its top.
-   Translate each text a player sees in `<Mod>/Locale/<code>.json`, one per language
-   ([translations](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/translations.md); skill `.agents/skills/translate-meitou-mod`).
-   Replace `docs/workshop/description.txt` with the Steam Workshop description before the first release
-   ([docs/steam-workshop.md](docs/steam-workshop.md#this-mods-page)).
-4. Open the `.slnx` in Visual Studio and press F5 ([docs/play.md](docs/play.md)).
+> In development. This is a test build: numbers will change, and it is in English only for now.
+
+## The body
+
+- **Thirst.** Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire.
+- **Cold and heat.** Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
+- **Frozen limbs.** Ice climbs an arm or a leg little by little. It may thaw. It may die, and then someone has to cut it off.
+- **Small comforts.** Hot tea by the fire, a wet cloth round the neck.
+
+| | |
+| --- | --- |
+| ![Three people with frozen arms and legs](docs/images/frozen.jpg) | ![The canteen worn on the hip](docs/images/canteen.jpg) |
+| Ice grows on frozen arms and legs | The canteen is worn, and seen |
+| ![The menu to amputate a dead arm](docs/images/amputate.jpg) | ![Tea and a cooling cloth in the inventory](docs/images/tea-and-cloth.jpg) |
+| A dead limb has to go | Tea against the cold, a wet cloth against the heat |
+
+## The mind
+
+- **Stress** from fights, darkness, thirst, bodies and being chased. Too much of it, with an enemy near, and a person **panics** and runs.
+- **Memory.** People remember what beat them and who killed their friends. They fear it, or learn to hunt it.
+- **Moods** that take days to build and may add up: confident, anxious, gloomy.
+- **Care.** Comfort a companion who is breaking down, or hold water to the mouth of one who has collapsed.
+
+| | |
+| --- | --- |
+| ![Someone running away in panic](docs/images/panic.jpg) | ![One person comforting another](docs/images/comfort.jpg) |
+| Panic takes over | "Breathe. I'm right here." |
+
+Small icons fill with colour as people change, and the pointer over one explains it. You can also hear people breathe harder and shiver.
+
+![The icons above the squad](docs/images/icons.jpg)
+
+## Install
+
+1. Install [MeitouClient](https://github.com/VlcekM/MeitouClient) 0.57.0 or newer.
+2. Download `FleshAndFear-beta.zip` from the [test build](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/tag/flesh-and-fear-beta).
+3. Extract it into `Kenshi/mods/`, so the files sit in `Kenshi/mods/FleshAndFear/`.
+4. Enable the mod in the launcher.
+
+It works in single player and on a server with several players.
+
+## Difficulty
+
+| | Pace | Death and lost limbs |
+| --- | --- | --- |
+| Light | 0.6 times | No |
+| Normal | 1 | Yes |
+| Brutal | 1.5 times | Yes |
+
+## Not there yet
+
+- Only the players' own characters have needs. NPCs come later.
+- No animations of its own yet. [Fourteen are wanted](docs/flesh-and-fear-animations.md), each with a folder and a short brief ready.
+- Not tried together with Excavation yet.
+
+## Helping
+
+Play it and tell us whether the pace feels right and what annoys you. To build the mod or change it, see [docs/development.md](docs/development.md).
 
 ## Numbers
 
@@ -38,35 +76,6 @@ the list against the block. Flesh and Fear claims none.
 | Number | Pool | Use |
 | --- | --- | --- |
 
-## Layout
+## Licence
 
-- `engine/`: MeitouClient as a git submodule, pinned to the engine commit the mod builds against. `git pull` does not move it: after
-  every pull run `powershell -ExecutionPolicy Bypass -File tools\Update-Local.ps1 -Clean -Build`
-  ([keep clones current](docs/local-development.md#keep-clones-current)).
-- `FleshAndFear/`: the mod's project, `meitou.json`, `changes.json` (the What's new list, newest first). `FleshAndFear.Tests/`: its tests (synthetic worlds, no game install needed).
-  `<Mod>.Data/` (optional): a generator that writes `<Mod>.mod` from the installed game. `<Mod>/Structures/` (optional): `.glb` models
-  imported as buildable structures on deploy ([docs/structures.md](docs/structures.md)).
-- `meitou.lock.json`: the framework releases the mods build against
-  ([framework lock](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/framework-lock.md)); the Framework update workflow moves it
-  to new releases and merges when CI passes ([framework update](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/framework-update.md)).
-- `Play/`: one-click build, deploy and run.
-- `tools/`: `Update-Local.ps1`, the local pull and engine-pin check ([keep clones current](docs/local-development.md#keep-clones-current));
-  `Install-KenshiCommands.ps1`, the shared PowerShell commands ([kenshi commands](docs/local-development.md#kenshi-commands));
-  `Switch-Engine.ps1` and `Use-ForkEngine.ps1`, local engine switching ([play every mod on the fork](docs/local-development.md#play-every-mod-on-the-fork));
-  `refcheck.sh` and `RefCheck/`, the engine-reference check ([docs/refcheck.md](docs/refcheck.md)); `StructureImport/`, the model import ([docs/structures.md](docs/structures.md)); `model-info.py` and `prepare-model.py`,
-  model checks and texture shrinking ([docs/model-prep.md](docs/model-prep.md)).
-- `Directory.Build.props` imports the engine's, so mods build with the game's settings (warnings are errors).
-- `Directory.Build.rsp` stamps the engine references as the oldest Meitou release the mods support, equal to each `gameVersion` floor: the
-  game refuses a mod referencing a newer engine stamp, and the submodule builds `1.0.0.0`
-  ([versioning](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/versioning.md)). The Meitou compatibility workflow checks the
-  mods daily against new Meitou releases ([meitou compat](https://github.com/TheIvoryDisaster/GutenStructure/blob/beta/docs/meitou-compat.md)).
-
-## Branches
-
-PRs into `beta`; CI (build and tests) must pass. `beta` is promoted to `main` once tested in play, and production goes through a PR to
-`release`. Each merge into `release` tags it `<slug>-v<version>` and publishes the mod's zip (`.github/workflows/release.yml`) unless that
-tag exists; `tools\Tag-Release.ps1` is the manual fallback.
-
-- A new repo gets only `beta` from the template; its first push runs `.github/workflows/branches.yml`, which creates `main` and `release`
-  from `beta` (without publishing anything). Run it by hand (Actions > Permanent branches) if a branch is ever missing.
-- New-repository branch protections and permanent beta/main/release reviews: [docs/branch-policy.md](docs/branch-policy.md). Templates copy source; GutenStructure applies settings through reconciliation.
+GPL-3.0-or-later. Not affiliated with Lo-Fi Games, the makers of Kenshi.

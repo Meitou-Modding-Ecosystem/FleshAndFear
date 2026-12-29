@@ -1,17 +1,42 @@
 [h1]Flesh and Fear[/h1]
+[i]Your body can break. So can your mind.[/i]
 
-A survival mod where body and mind weigh the same: the world can kill you, and it marks you.
+A survival mod where body and mind weigh the same. The world can kill you, and it marks you.
 
-[h2]Features[/h2]
+[h2]The body[/h2]
 [list]
-[*]Thirst: a canteen worn on the hip, foul water to boil, wells, rain, companions that share.
-[*]Cold and heat by region and hour: wet clothes, fires, shelter, hot tea, a cooling cloth. Limbs freeze little by little and may have to go.
-[*]Stress and panic: people remember what hurt them, fear it, and run when it is too much.
-[*]Three slow moods that add up: confident, anxious, gloomy.
-[*]Comfort a companion, or hold water to the mouth of one who is down.
-[*]Small icons that fill up, explained on hover, and breathing and shivering you can hear.
-[*]Light, Normal and Brutal difficulty.
+[*][b]Thirst.[/b] Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire.
+[*][b]Cold and heat.[/b] Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
+[*][b]Frozen limbs.[/b] Ice climbs an arm or a leg little by little. It may thaw. It may die, and then someone has to cut it off.
+[*][b]Small comforts.[/b] Hot tea by the fire, a wet cloth round the neck.
+[/list]
+
+[h2]The mind[/h2]
+[list]
+[*][b]Stress and panic.[/b] Fights, darkness, thirst and bodies wear people down. Too much of it, and they run.
+[*][b]Memory.[/b] People remember what beat them and who killed their friends. They fear it, or learn to hunt it.
+[*][b]Moods[/b] that take days to build and may add up: confident, anxious, gloomy.
+[*][b]Care.[/b] Comfort a companion who is breaking down, or hold water to the mouth of one who has collapsed.
+[/list]
+
+[h2]On screen[/h2]
+Small icons fill with colour as people change, and the pointer over one explains it. You can also hear people breathe harder and shiver.
+
+[h2]Difficulty[/h2]
+[list]
+[*][b]Light:[/b] slower, and it never kills or costs a limb.
+[*][b]Normal:[/b] everything counts, death included.
+[*][b]Brutal:[/b] the same as Normal, only faster.
+[/list]
+
+[h2]Good to know[/h2]
+[list]
+[*]Works in single player and on a server with several players.
+[*]Only the players' own characters have needs for now. NPCs come later.
+[*]English only for now.
 [/list]
 
 [h2]Install[/h2]
 Subscribe, then enable the mod in the MeitouClient launcher.
+
+[url=https://github.com/Meitou-Modding-Ecosystem/FleshAndFear]Source, numbers and problem reports on GitHub[/url]

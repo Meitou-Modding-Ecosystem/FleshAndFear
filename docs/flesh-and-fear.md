@@ -1,7 +1,7 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.5.0, stages 1 to 4: the base,
-stress and memory, temperature, water; the first NPC behaviour, life in the cold, and breath). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.6.0, stages 1 to 4: the base,
+stress and memory, temperature, water; the first NPC behaviour, life in the cold, breath, and people and the weather). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
 
@@ -53,6 +53,7 @@ What the surroundings pull a body to, on the scale of the need itself. The game 
 
 - **Region and hour:** a day and a night value per region (`Weather/Climate.cs`), smoothly between 14:00 and 2:00. Unnamed regions: 20 and -25.
 - **Under a roof** (a building, or another mod's shelter): 40 % of it, and no rain or wind.
+- **In a cave of Excavation:** the same at the entrance, down to 10 % from 250 units in: cool in the desert, mild in the snow.
 - **Rain** up to -15, **wind** up to -10 (twice that when soaked), **soaked** -40.
 - **Effort:** running +8, fighting +12. **Metal armour** in the heat up to +25; a **hat** by day takes 15 % off the heat.
 - **Clothes** covering the whole body halve the cold.
@@ -145,6 +146,7 @@ locked up, enslaved, in bed or at a turret panics. The run is a move order: the 
 
 **Comfort** (hold the right button on someone stressed from 40, anxious or gloomy): the first selected character walks over and takes off 25 stress (35 when
 Confident) and 12 of anxiety and of gloom, and ends a panic. Once in 4 hours for each person; not by someone at 70 stress, and not to someone knocked out.
+- **In a dark cave**, awake, without a light, a fire or a bed: 18 an hour up to 45, 30 % less among friends.
 
 ## Memory
 
@@ -154,6 +156,25 @@ Each person remembers each kind it met: an animal by race, a person by faction, 
 - **Prey** from -10 down: 5 % to 15 % more damage.
 
 A fall is blamed on whoever struck last, within a game hour; fainting of a need blames nobody.
+
+## People and the weather
+
+`Weather/Refuges.cs`. Townspeople with nothing to do get out of what would harm or soak them, stay while it lasts (at least 30 seconds) and go back to what they were
+doing. Looked at every 4 seconds, 60 people at most; the setting is "Weather and people".
+
+| Element | From | Where to | Who does not mind |
+| --- | --- | --- | --- |
+| Acid rain | any | runs under a roof | races it does nothing to, whoever wears half protection |
+| Dust storm, gale | 20 % dust, 90 % wind | runs under a roof | the same, and the bold (over 40) |
+| Rain | 20 % | a roof | the bold, half rainproof clothes; robots, whom it cools |
+| Cold | would pull it to -35 | an open fire outside, also the player's; else a roof | robots; Shek and the well dressed last longer |
+| Heat | would pull it to 45 | one in three drinks at a well first; shade under a roof | robots; Scorchlanders and Hivers last longer |
+| Dark, 21:00 to 5:00 | | a street torch or lamp within 600; else a roof | everyone but the timid (under -10) |
+
+- **Roofs** within 1200: their own home's, else a building open to everyone, with an open door and not in ruins; else a cave.
+- **Left alone:** the player's people, guards on duty, traders, slaves, animals, whoever fights, talks, lies in bed or has other work.
+- **On the road:** the leader of a patrol or caravan takes its people into a cave of Excavation within 1200 when acid or dust comes; without that mod they walk on.
+- **How:** the game's own walk order, and a filter on the game's goals that keeps loitering, patrols of the town and journeys at 0 meanwhile.
 
 ## Witnesses
 
@@ -230,6 +251,9 @@ The ids of the status effects (`fleshandfear.<effect>`) stay as they are, as oth
 
 **[The Wasteland Remembers](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers)** (optional): while a rival, a bounty crew or a reprisal is out
 after the squad, stress wears off half as fast (`Mind/WastelandLink.cs`). It does not say which clan is hunted, so with several clans in a game this is off.
+
+**[Excavation](https://github.com/Meitou-Modding-Ecosystem/kenshi-excavation)** (optional, `Weather/Caves.cs`): its caves shelter, even out heat and cold, and are dark; NPCs shelter in its
+towns and in caves nobody holds (`ExcavationApi.Caves`). Neither mod needs the other.
 
 ## Saves and multiplayer
 

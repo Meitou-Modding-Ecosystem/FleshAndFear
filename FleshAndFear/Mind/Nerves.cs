@@ -56,6 +56,11 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
     public const float InTheDark = 1.25f;
 
     /// <summary>
+    /// Stress an hour in a dark cave, what of it is left among friends, and where it stops. The calm of a safe place takes 10 of it back.
+    /// </summary>
+    const float Underground = 18, CompanyShare = 0.7f, UndergroundStop = 45;
+
+    /// <summary>
     /// The share of a blow's damage that is stress.
     /// </summary>
     const float BlowShare = 0.15f;
@@ -100,6 +105,11 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
             Raise(person, ColdFeared * person.ColdFear * (danger.Friends > 0 ? 0.6f : 1) * hours, ColdFearedStop);
         return feared;
     }
+
+    /// <summary>
+    /// The dark under the rock wears on a person for <paramref name="hours"/>, less among friends; a light, a fire or a bed ends it.
+    /// </summary>
+    public void Buried(Person person, bool company, float hours) => Raise(person, Underground * (company ? CompanyShare : 1) * hours, UndergroundStop);
 
     /// <summary>
     /// The person ate <paramref name="amount"/> units of food.

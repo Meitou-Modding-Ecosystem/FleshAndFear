@@ -77,6 +77,12 @@ public sealed class FleshAndFearSettings
     public bool Witnesses { get; set; } = true;
 
     /// <summary>
+    /// Whether idle townspeople look for a roof, a fire, shade or light.
+    /// </summary>
+    [Setting("Weather and people", Hint = "Townspeople with nothing to do get out of storms, acid rain and heat, warm themselves at fires and keep to the light.")]
+    public bool Refuge { get; set; } = true;
+
+    /// <summary>
     /// How loud breathing and shivering are, in percent.
     /// </summary>
     [Setting("Breathing volume", Hint = "How loud afraid, breathless, overheated and freezing people breathe and shiver. 0 turns it off.", Min = 0, Max = 100, Step = 10)]

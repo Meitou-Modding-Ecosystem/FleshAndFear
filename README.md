@@ -29,6 +29,7 @@ A survival mod for Kenshi where body and mind weigh the same. The world can kill
 - **Memory.** People remember what beat them and who killed their friends. They fear it, or learn to hunt it.
 - **Moods** that take days to build and may add up: confident, anxious, gloomy.
 - **Breath.** Fleeing, chasing and fighting wear everyone out, friend or foe; robots overheat instead. Travel in peace is free.
+- **People and the weather.** Townspeople run from acid and dust, gather at fires, look for shade and keep to the light. With Excavation, caves shelter them too.
 - **Life in the cold.** People get used to the cold they live through and learn to light a fire in a storm. Too much of it, without rest, leaves a fear that friends help end.
 - **Witnesses.** NPCs who see you beat down or kill someone run, back off, follow you or go to the body, each by their nature, and remember it for days.
   With [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) installed, its personalities decide who does what.

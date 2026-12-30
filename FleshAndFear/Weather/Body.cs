@@ -27,6 +27,9 @@ public static class Body
     /// <summary>
     /// What is left of heat and cold under a roof, of cold in full clothes, of the sun's heat under a hat, and of cold in a bed.
     /// </summary>
+    // How much of what a roof still lets in deep rock keeps out.
+    const float RockKeeps = 0.75f;
+
     const float RoofShare = 0.4f, ClothedShare = 0.5f, HatShare = 0.85f, BedShare = 0.5f;
 
     /// <summary>
@@ -57,7 +60,7 @@ public static class Body
     {
         float soaked = wet / Rates.Full;
         float pull = around.Air;
-        if (around.Sheltered) pull *= RoofShare;
+        if (around.Sheltered) pull *= RoofShare * (1 - RockKeeps * around.Deep);
         else if (pull > 0 && worn.Hat && around.Sun > 0) pull *= HatShare;
 
         pull += RainPull * around.Rain + WindPull * around.Wind * (1 + soaked) + SoakedPull * soaked;

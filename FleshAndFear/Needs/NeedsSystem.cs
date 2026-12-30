@@ -198,6 +198,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (down && !person.WasDown) _nerves.Fell(world, slot, person, died: false);
         person.WasDown = down;
         float seconds = (float)(UpdateTicks * world.TickSeconds);
+        if (!down && around.Cave && danger.Dark && around.Fire <= 0 && !around.Bed) _nerves.Buried(person, danger.Friends > 0, hours);
         if (!down && _nerves.Feel(person, danger, seconds, hours, cold.InCombat) is { } feared) _voice.Dread(world, who, feared.Name, feared.IsOne);
         if (_panic.Update(world, slot, cold, person, danger, seconds))
         {

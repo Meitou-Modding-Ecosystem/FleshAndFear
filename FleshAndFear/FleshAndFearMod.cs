@@ -41,6 +41,11 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
     public const string BreathName = "fleshandfear-breath";
 
     /// <summary>
+    /// The name of the system of NPCs who get out of the weather.
+    /// </summary>
+    public const string RefugeName = "fleshandfear-refuge";
+
+    /// <summary>
     /// Adds the canteen, the tea and the cloth, and puts them in the shops.
     /// </summary>
     public void EditData(ModDataContext context)
@@ -79,6 +84,7 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
         context.AddSystem(SystemName, build => new NeedsSystem(settings, build.Data), SystemAnchor.End);
         context.AddSystem(WitnessesName, build => new Witnesses(settings, build.Data?.Relations), SystemAnchor.End);
         context.AddSystem(BreathName, build => new StrainSystem(settings, build.Data), SystemAnchor.End);
+        context.AddSystem(RefugeName, build => new Refuges(settings, build.Data), SystemAnchor.End);
         context.AddSystem("fleshandfear-stock", build => new CanteenStock(build.Data), SystemAnchor.End);
     }
 }

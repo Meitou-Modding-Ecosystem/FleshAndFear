@@ -39,7 +39,8 @@ public sealed class Voice
     /// Small talk: never said over another line of the same person, whichever mod's or the game's.
     /// </summary>
     static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration,
-        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold, Topic.ColdUsed, Topic.LosingThem];
+        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold, Topic.ColdUsed, Topic.LosingThem,
+        Topic.FleeAcid, Topic.FleeDust, Topic.FleeRain, Topic.FleeCold, Topic.FleeHeat, Topic.FleeDark, Topic.AtWell, Topic.RobotRain];
 
     readonly Dictionary<CharacterId, long> _last = [];
 
@@ -230,6 +231,34 @@ public sealed class Voice
 
         /// <inheritdoc cref="FireFails"/>
         FireLit,
+
+        /// <summary>
+        /// An NPC gets out of the weather, in the order of <see cref="Weather.Element"/>.
+        /// </summary>
+        FleeAcid,
+
+        /// <inheritdoc cref="FleeAcid"/>
+        FleeDust,
+
+        /// <inheritdoc cref="FleeAcid"/>
+        FleeRain,
+
+        /// <inheritdoc cref="FleeAcid"/>
+        FleeCold,
+
+        /// <inheritdoc cref="FleeAcid"/>
+        FleeHeat,
+
+        /// <inheritdoc cref="FleeAcid"/>
+        FleeDark,
+
+        /// <summary>
+        /// An NPC drinks at the well in the heat, and a machine stands in the rain.
+        /// </summary>
+        AtWell,
+
+        /// <inheritdoc cref="AtWell"/>
+        RobotRain,
     }
 
     static readonly Dictionary<Topic, string[]> About = new()
@@ -268,6 +297,14 @@ public sealed class Voice
         [Topic.ColdOvercome] = ["I'm cold. That's all. Just cold.", "It didn't take me. It won't."],
         [Topic.FireFails] = ["The wind keeps killing it.", "It won't catch. Everything's wet."],
         [Topic.FireLit] = ["There. Back to the wind, small sticks first.", "It holds. Come closer, all of you."],
+        [Topic.FleeAcid] = ["It burns! Get inside!", "Acid! Under a roof, now!", "My skin... run!"],
+        [Topic.FleeDust] = ["Can't see a thing. Inside.", "Sand in my teeth. I'm not standing in this.", "Here it comes. Get to a wall."],
+        [Topic.FleeRain] = ["Not getting soaked today.", "Rain. Finally. From in there, though.", "Come on, in, before it gets worse."],
+        [Topic.FleeCold] = ["Is that a fire? Make room.", "Just until my hands work again.", "I'm not dying of cold a few steps from a fire."],
+        [Topic.FleeHeat] = ["Shade. I need shade.", "Only fools stand in this sun.", "Wake me when it cools down."],
+        [Topic.FleeDark] = ["I'm staying by the light.", "You don't know what walks out there at night.", "Too dark. Closer to the lamp."],
+        [Topic.AtWell] = ["Water first. Then shade.", "One long drink. That's all I ask of this day."],
+        [Topic.RobotRain] = ["Good. My plates are cooling.", "They run from this. I never understood it."],
         [Topic.Winded] = ["Can't... catch... my breath...", "My legs... won't...", "Just... a moment..."],
         [Topic.LosingThem] = ["Get back... here...", "They're... too fast...", "I can't... keep this up..."],
         [Topic.Overheating] = ["Heat warning. Reducing speed.", "Core temperature rising.", "My joints are burning."],

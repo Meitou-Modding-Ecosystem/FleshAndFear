@@ -140,6 +140,11 @@ public sealed class Voice
         /// Comforting someone.
         /// </summary>
         Comforting,
+
+        /// <summary>
+        /// The captors' cup of water.
+        /// </summary>
+        Ration,
     }
 
     static readonly Dictionary<Topic, string[]> About = new()
@@ -161,6 +166,7 @@ public sealed class Voice
         [Topic.NotHot] = ["It's not hot enough to waste water on."],
         [Topic.NeedsWater] = ["I'd need some water for that."],
         [Topic.Comforting] = ["Breathe. I'm right here.", "Look at me. We get through this.", "You're not alone in this."],
+        [Topic.Ration] = ["One cup. That's all they give us.", "Warm and stale. Still water.", "They want me alive. Barely."],
         [Topic.Drunk] = ["Ahh. That's better.", "That burns. Good.", "To those who didn't make it."],
     };
 

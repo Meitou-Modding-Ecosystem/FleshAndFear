@@ -66,6 +66,15 @@ public sealed class Thirst(FleshAndFearSettings settings, PeopleBook book, Voice
         if (cold.Inventory is not { } inventory) return;
 
         CatchRain(inventory, around, hours);
+        // A cage takes the click meant for whoever is in it, so companions by it see to that themselves.
+        if (cold.IsImprisoned && person.Water <= Captivity.HandedAt) AskForHelp(world, slot, person);
+        if (person.Water <= Captivity.RationAt && !cold.InCombat && Captivity.Kept(world, cold))
+        {
+            // Nobody lets a captive die of thirst, awake or not.
+            Drink(world, slot, cold, person, Captivity.RationTo - person.Water, dirty: false, fromGround: false);
+            if (cold.Medical is { Unconscious: false }) voice.Say(world, slot, Voice.Topic.Ration);
+        }
+
         if (cold.Medical is not { Unconscious: false } || cold.InCombat || person.Panicking)
         {
             person.BoilHours = 0;

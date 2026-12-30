@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.3.1",
+    "lines": [
+      "In a crowd only a few people speak at once, and fewer near a fight, so a hundred people who fear the same enemy no longer cover it with words.",
+      "Turn off everything this mod's people say over their heads with Spoken lines in the settings.",
+      "Thanks to Shroomma for the report."
+    ]
+  },
+  {
     "version": "0.3.0",
     "lines": [
       "Someone in panic now shows it: Panicking means they are running for their life and will not listen until they get away.",

@@ -85,7 +85,7 @@ public sealed class Witnesses(FleshAndFearSettings settings, FactionRelations? r
     /// </summary>
     const int Walkers = 12, Speakers = 3;
 
-    readonly Voice _voice = new();
+    readonly Voice _voice = new(settings);
 
     sealed class Blow
     {

@@ -119,6 +119,20 @@ Each person remembers each kind it met: an animal by race, a person by faction, 
 
 A fall is blamed on whoever struck last, within a game hour; fainting of a need blames nobody.
 
+## Spoken lines
+
+People say over their heads what they fear and feel (`Mind/Voice.cs`); *Spoken lines* in the settings turns all of it off. A crowd shares its room
+(`Mind/Crowd.cs`): within 800 units and 10 seconds,
+
+| | Calm | Near a fight |
+| --- | --- | --- |
+| Small talk, fears and weather too, is said while fewer lines than this were | 2 | 1 |
+| The same small talk in 30 seconds | 2 | 1 |
+| Panic and other urgent lines are said while fewer lines than this were | 4 | 2 |
+
+- **Always heard:** answers to what the player asked of someone, and a dead limb.
+- **No room:** the line is dropped, not kept for later, and that person makes no small talk for 1 to 2 minutes.
+
 ## Witnesses
 
 NPCs act on what they see a player's person do, and remember it (`Mind/Witnesses.cs`). Only walks and words: who fights and what guards do stays the game's.

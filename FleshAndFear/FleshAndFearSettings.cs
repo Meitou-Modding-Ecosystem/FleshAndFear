@@ -65,6 +65,12 @@ public sealed class FleshAndFearSettings
     public bool Witnesses { get; set; } = true;
 
     /// <summary>
+    /// Whether people say the mod's lines over their heads.
+    /// </summary>
+    [Setting("Spoken lines", Hint = "People say what they fear and feel over their heads. In a crowd only a few speak. Off hides all of this mod's lines.")]
+    public bool SpokenLines { get; set; } = true;
+
+    /// <summary>
     /// How loud breathing and shivering are, in percent.
     /// </summary>
     [Setting("Breathing volume", Hint = "How loud afraid, overheated and freezing people breathe and shiver. 0 turns it off.", Min = 0, Max = 100, Step = 10)]

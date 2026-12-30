@@ -4,9 +4,10 @@ using Meitou.Simulation.Dialogue;
 namespace FleshAndFear.Mind;
 
 /// <summary>
-/// Short lines people say when fear takes them or leaves them, when the weather gets to them, and about water. Display only: nothing here enters a save or the state hash.
+/// Short lines people say when fear takes them or leaves them, when the weather gets to them, and about water. In a crowd only a few of them
+/// (<see cref="Crowd"/>); none with "Spoken lines" off. Display only: nothing here enters a save or the state hash.
 /// </summary>
-public sealed class Voice
+public sealed class Voice(FleshAndFearSettings? settings = null)
 {
     /// <summary>
     /// Ticks between two lines of one person, so nobody chatters.
@@ -41,7 +42,15 @@ public sealed class Voice
     static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration,
         Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold];
 
-    readonly Dictionary<CharacterId, long> _last = [];
+    /// <summary>
+    /// What a person says when the player asks something of it, or needs the player: heard in any crowd.
+    /// </summary>
+    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead];
+
+    /// <summary>
+    /// When each person last said something, and until when it lets its turn pass after finding no room in a crowd.
+    /// </summary>
+    readonly Dictionary<CharacterId, long> _last = [], _passes = [];
 
     /// <summary>
     /// Someone breaks and runs.
@@ -230,12 +239,22 @@ public sealed class Voice
     /// who speak at once say different ones.
     /// </summary>
     public void Say(World world, int slot, Topic topic, int? line = null) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic), line);
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic), line,
+            answer: Answers.Contains(topic));
 
-    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null)
+    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)
     {
+        if (settings is { SpokenLines: false }) return;
         if (small && Busy(world, who)) return;
         if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return;
+        if (!always && !answer && _passes.TryGetValue(who, out long until) && world.Tick < until) return;
+
+        if (!Crowd.Of(world).Hears(world, who.Slot, lines, answer ? Crowd.Weight.Answer : small || !always ? Crowd.Weight.Small : Crowd.Weight.Urgent))
+        {
+            // Lets the moment pass instead of waiting for room, and not all until the same tick, or the same few would speak each time.
+            if (!always) _passes[who] = world.Tick + Quiet + (who.Slot * 397L + world.Tick) % Quiet;
+            return;
+        }
 
         _last[who] = world.Tick;
         int pick = (int)((ulong)(world.Tick + (line ?? who.Slot)) % (ulong)lines.Length);

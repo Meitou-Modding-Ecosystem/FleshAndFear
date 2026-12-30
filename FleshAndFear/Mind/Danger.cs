@@ -63,7 +63,7 @@ public sealed record Danger(int Enemies, int Friends, bool Hunted, Vector3 Centr
             enemies++;
             hunted |= after;
             sum += other.Position;
-            if (Kind.Of(cold, relations) is { } kind && !kinds.Contains(kind)) kinds.Add(kind);
+            if (Kind.Of(world, new CharacterId(entry.Target, entry.Generation), cold, relations) is { } kind && !kinds.Contains(kind)) kinds.Add(kind);
         }
 
         return new Danger(enemies, friends, hunted, enemies > 0 ? sum / enemies : default, kinds, dark);

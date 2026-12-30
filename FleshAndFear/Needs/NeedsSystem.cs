@@ -22,7 +22,7 @@ namespace FleshAndFear.Needs;
 /// Keeps the needs of the players' people: every <see cref="UpdateTicks"/> ticks, after every other system, each one's needs change, a need at its
 /// worst knocks it down and in time kills it, and it gets its effects. Saved and hashed by lasting id; published as <see cref="NeedsView"/>.
 /// Between updates it hears of every blow (stress and memory) and keeps the player's orders from those in panic. <paramref name="look"/>
-/// and <paramref name="feel"/> stand in for the game's senses and weather in tests.
+/// and <paramref name="feel"/> stand in for the game's senses and weather in tests, <paramref name="hunted"/> for <see cref="WastelandLink"/>.
 /// </summary>
 public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, ICombatHitObserver, ICombatHitFilter, IOrderTaker, IItemUseObserver
 {
@@ -46,11 +46,19 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
     readonly Corpses _corpses = new();
 
+    /// <summary>
+    /// Whether someone is out after the players' people (<see cref="WastelandLink"/>); found again at each update, so not saved.
+    /// </summary>
+    bool _hunted;
+
+    readonly Func<bool> _underway;
+
     public NeedsSystem(FleshAndFearSettings settings, PopulationData? data = null, Func<World, int, Danger>? look = null,
-        Func<World, int, Surroundings>? feel = null)
+        Func<World, int, Surroundings>? feel = null, Func<bool>? hunted = null)
     {
         _settings = settings;
         _data = data;
+        _underway = hunted ?? WastelandLink.Hunted;
         var relations = data?.Relations;
         var fires = data is null ? null : new Fires(data);
         var wells = data is null ? null : new Wells(data);
@@ -89,6 +97,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
         float hours = (float)(UpdateTicks * world.TickSeconds / World.SecondsPerGameHour);
         if (_settings.Stress) _corpses.Refresh(world);
+        _hunted = _settings.Stress && world.Players.Factions.Count == 1 && _underway();
         for (int slot = 0; slot < world.Characters.Next.Length; slot++) Update(world, slot, hours);
         _care.Update(world, (float)(UpdateTicks * world.TickSeconds));
         _view = null;
@@ -149,7 +158,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (_settings.Temperature) Expose(person, cold, around, exertion, hours);
         else (person.Around, person.Wet) = (0, 0);
         Rates.Pass(person, _settings, hours, exertion, medical.Bleeding > 0, person.Around,
-            Nerves.CalmingOf(danger, cold.InCombat, cold.InSomething == HeldState.Bed, around.Fire > 0) * Moods.Calm(person));
+            Nerves.CalmingOf(danger, cold.InCombat, cold.InSomething == HeldState.Bed, around.Fire > 0) * Moods.Calm(person) * (_hunted ? WastelandLink.HuntedCalm : 1));
         Feel(world, slot, person, hours, medical, around, danger);
         if (person.Heat <= -Rates.Extreme) Body.Frostbite(medical, hours * _settings.Speed);
         // Losing limbs is for the paces that kill.
@@ -172,20 +181,55 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (down && !person.WasDown) _nerves.Fell(world, slot, person, died: false);
         person.WasDown = down;
         float seconds = (float)(UpdateTicks * world.TickSeconds);
-        if (!down && _nerves.Feel(person, danger, seconds, hours, cold.InCombat) is { } feared) _voice.Dread(world, who, feared.Name);
+        if (!down && _nerves.Feel(person, danger, seconds, hours, cold.InCombat) is { } feared) _voice.Dread(world, who, feared.Name, feared.IsOne);
         if (_panic.Update(world, slot, cold, person, danger, seconds))
         {
             Moods.Panicked(person);
             _voice.Panic(world, who);
+            FleshAndFearApi.Tell(world, who, FleshAndFearApi.Panicked);
         }
 
 
         if (!down && !danger.Any) _voice.Weather(world, who, heat, person.Heat, wet, person.Wet);
 
-        if (_settings.Deadly && (Rates.Fatal(person) || Frost.Rot(person) >= Frost.KillsAfter)) medical.Kill();
+        if (_settings.Deadly && (Rates.Fatal(person) || Frost.Rot(person) >= Frost.KillsAfter))
+        {
+            FleshAndFearApi.Tell(world, who, CauseOf(person));
+            medical.Kill();
+        }
         else if (Rates.Down(person) && !medical.Incapacitated) Faint(table, slot, medical);
         Crust.Show(cold, person);
         NeedEffects.Show(world, who, person);
+    }
+
+    /// <summary>
+    /// What a dying person dies of, in the words of <see cref="FleshAndFearApi"/>.
+    /// </summary>
+    static string CauseOf(Person person) => person.DryHours >= Rates.DeadlyHours ? FleshAndFearApi.DiedOfThirst
+        : Frost.Rot(person) >= Frost.KillsAfter ? FleshAndFearApi.DiedOfRot
+        : person.Heat > 0 ? FleshAndFearApi.DiedOfHeat : FleshAndFearApi.DiedOfCold;
+
+    /// <inheritdoc cref="FleshAndFearApi.RememberDefeat"/>
+    public bool RememberDefeat(World world, CharacterId who, CharacterId foe)
+    {
+        if (PersonOf(world, who) is not { } person || _nerves.KindOf(world, foe) is not { } kind) return false;
+
+        person.Remember(kind).Defeats++;
+        return true;
+    }
+
+    /// <inheritdoc cref="FleshAndFearApi.Fears"/>
+    public bool Fears(World world, CharacterId who, CharacterId foe) => PersonOf(world, who) is { } person
+        && _nerves.KindOf(world, foe) is { } kind && person.Memories.TryGetValue(kind.Key, out var memory) && memory.Feared;
+
+    /// <inheritdoc cref="FleshAndFearApi.Frighten"/>
+    public bool Frighten(World world, CharacterId who, float stress)
+    {
+        if (!_settings.Stress || !float.IsFinite(stress) || PersonOf(world, who) is not { } person) return false;
+
+        _nerves.Frighten(person, stress);
+        _view = null;
+        return true;
     }
 
     /// <summary>
@@ -223,7 +267,10 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
         if (hit.VictimWasIncapacitated || PersonOf(world, hit.Attacker) is not { } winner) return;
         if (!world.Characters.TryResolveNext(hit.Victim, out int slot) || world.Characters.Cold(slot) is not { Medical.Incapacitated: true }) return;
-        if (_nerves.KindOf(world, hit.Victim) is { } beaten && Nerves.Won(winner, beaten)) _voice.Overcome(world, hit.Attacker, beaten.Name);
+        if (_nerves.KindOf(world, hit.Victim) is not { } beaten || !Nerves.Won(winner, beaten)) return;
+
+        _voice.Overcome(world, hit.Attacker, beaten.Name, beaten.IsOne);
+        FleshAndFearApi.Tell(world, hit.Attacker, FleshAndFearApi.Overcame, beaten.Name);
     }
 
     /// <summary>

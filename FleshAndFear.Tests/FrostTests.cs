@@ -21,7 +21,7 @@ public sealed class FrostTests
     /// </summary>
     static readonly int[] CollapseParts = [4, 2, 0x20, 0x10];
 
-    static MedicalState Limbed() => new([.. Enumerable.Range(0, Frost.Limbs).Select(k => new HealthPart(
+    internal static MedicalState Limbed() => new([.. Enumerable.Range(0, Frost.Limbs).Select(k => new HealthPart(
         new BodyPartTemplate { StringId = $"{k}", Type = k < 2 ? BodyPartType.Arm : BodyPartType.Leg, CollapsePart = CollapseParts[k] }, 1, 100) { Flesh = 100 })]);
 
     /// <summary>

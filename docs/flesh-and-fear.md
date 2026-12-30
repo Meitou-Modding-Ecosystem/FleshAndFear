@@ -1,6 +1,6 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.2.0, stages 1 to 4: the base,
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.3.0, stages 1 to 4: the base,
 stress and memory, temperature, water; and the first NPC behaviour). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
@@ -105,14 +105,14 @@ A bottle makes Drunk for 4 hours: 8 % clumsier and a shorter sight, up to three 
 
 **Panic** at 90 with an enemy near: the person drops its fight and orders, runs from the enemies and takes no orders, until 6 seconds without sensing
 an enemy, 40 seconds of running, or a fall. It ends at 80 stress or less. No single cause but blows and friends falling reaches 90. Nobody carried,
-locked up, enslaved, in bed or at a turret panics. The run is a move order: the game's own flee system is for NPCs.
+locked up, enslaved, in bed or at a turret panics. The run is a move order: the game's own flee system is for NPCs. The effect Panicking shows it.
 
 **Comfort** (hold the right button on someone stressed from 40, anxious or gloomy): the first selected character walks over and takes off 25 stress (35 when
 Confident) and 12 of anxiety and of gloom, and ends a panic. Once in 4 hours for each person; not by someone at 70 stress, and not to someone knocked out.
 
 ## Memory
 
-Each person remembers each kind it met: an animal by race, a person by faction. Score = 3 x friends killed + 2 x own defeats - enemies beaten down.
+Each person remembers each kind it met: an animal by race, a person by faction, or as themselves when another mod names them ([Other mods](#other-mods)). Score = 3 x friends killed + 2 x own defeats - enemies beaten down.
 
 - **Feared** from 2: 10 % less damage to that kind; the stress icon's tooltip names the worst three.
 - **Prey** from -10 down: 5 % to 15 % more damage.
@@ -176,6 +176,24 @@ or down. *Breathing volume* in the settings turns it down or off.
 Each race and sex has the voice the game gives it (`VO_Races`): human man and woman, Shek man and woman (their own heavy breath out, a deeper and slower
 one), and Hive people, who rattle instead of chattering. Skeletons do not breathe. The breaths are cut from the player's own `VO_Bank.bnk` as the game
 starts, so the mod ships no recording; only the teeth are made up. Each player's game makes the sound from the view the icons use.
+
+## Other mods
+
+`FleshAndFearApi` (`FleshAndFearApi.cs`) is what other mods may use, by reflection, from the simulation. `Version` goes up when something is added; nothing
+is removed or changes meaning. A namer or listener that throws is logged and left out, and the needs go on.
+
+| Member | What it does |
+| --- | --- |
+| `NameFoes(mod, namer)` | The namer gives a character a lasting key and a name, or null. Whoever it names is feared, remembered and beaten as themselves, not as one of their faction |
+| `RememberDefeat(world, who, foe)` | Counts a defeat by a foe who got a name only after the fight |
+| `Fears(world, who, foe)` | Whether `who` fears `foe` |
+| `Frighten(world, who, stress)` | Adds stress at the pace set, to 85, so never a panic by itself; less than 0 calms |
+| `Happened` | Event (world, who, what, about): `panicked`, `overcame` (about: the fear's name), and just before a death of a need `died-thirst`, `died-heat`, `died-cold`, `died-blood-poisoning` |
+
+The ids of the status effects (`fleshandfear.<effect>`) stay as they are, as other mods read them.
+
+**[The Wasteland Remembers](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers)** (optional): while a rival, a bounty crew or a reprisal is out
+after the squad, stress wears off half as fast (`Mind/WastelandLink.cs`). It does not say which clan is hunted, so with several clans in a game this is off.
 
 ## Saves and multiplayer
 

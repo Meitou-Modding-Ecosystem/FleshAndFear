@@ -16,6 +16,11 @@ public sealed class Memory
     public string Name { get; set; } = "";
 
     /// <summary>
+    /// Whether it is of one person rather than a faction or a race.
+    /// </summary>
+    public bool IsOne { get; set; }
+
+    /// <summary>
     /// Times this kind beat the person down.
     /// </summary>
     public int Defeats { get; set; }

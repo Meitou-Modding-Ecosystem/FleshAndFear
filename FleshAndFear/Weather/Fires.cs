@@ -99,6 +99,11 @@ public sealed class Fires(PopulationData data)
         return fires;
     }
 
+    /// <summary>
+    /// Whether <paramref name="site"/> is an open fire, or will be once built.
+    /// </summary>
+    public bool IsFire(BuildSite site) => Of(site).Length > 0;
+
     static Vector3[] Open(ISightSource sight, IReadOnlyList<WorldLight> lights) =>
         [.. lights.Where(l => l.OpenFire && !sight.IsLightBuilding(l.BuildingId)).Select(l => l.Position)];
 

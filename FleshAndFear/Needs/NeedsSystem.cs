@@ -10,6 +10,7 @@ using Meitou.Simulation;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
+using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Locks;
@@ -42,6 +43,8 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
     readonly Care _care;
 
+    readonly Kindling _kindling;
+
     readonly PopulationData? _data;
 
     readonly Corpses _corpses = new();
@@ -54,7 +57,8 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     readonly Func<bool> _underway;
 
     public NeedsSystem(FleshAndFearSettings settings, PopulationData? data = null, Func<World, int, Danger>? look = null,
-        Func<World, int, Surroundings>? feel = null, Func<bool>? hunted = null)
+        Func<World, int, Surroundings>? feel = null, Func<bool>? hunted = null,
+        Func<BuildSite, bool>? isFire = null)
     {
         _settings = settings;
         _data = data;
@@ -68,6 +72,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         _panic = new Panic(Book);
         _thirst = new Thirst(settings, Book, _voice);
         _care = new Care(settings, Book, _voice, _thirst, _panic);
+        _kindling = new Kindling(Book, _voice, isFire ?? (site => fires?.IsFire(site) == true), _feel);
     }
 
     /// <summary>
@@ -93,6 +98,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     public void SlowWorld(World world)
     {
         _panic.Tick();
+        if (_settings.HasColdLife) _kindling.Update(world);
         if (world.Tick % UpdateTicks != 0) return;
 
         float hours = (float)(UpdateTicks * world.TickSeconds / World.SecondsPerGameHour);
@@ -155,7 +161,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         var around = _feel(world, slot);
         var exertion = Exertions.Of(cold, hot.Velocity);
         float heat = person.Heat, wet = person.Wet;
-        if (_settings.Temperature) Expose(person, cold, around, exertion, hours);
+        if (_settings.Temperature) Expose(person, cold, around, exertion, hours, _settings.HasColdLife);
         else (person.Around, person.Wet) = (0, 0);
         Rates.Pass(person, _settings, hours, exertion, medical.Bleeding > 0, person.Around,
             Nerves.CalmingOf(danger, cold.InCombat, cold.InSomething == HeldState.Bed, around.Fire > 0) * Moods.Calm(person) * (_hunted ? WastelandLink.HuntedCalm : 1));
@@ -166,6 +172,8 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
             ? Frost.Update(world, cold.LastingId.Value, person, medical, Clothing.Of(cold).Covered, hours * _settings.Speed) : null;
         if (!_settings.Temperature || !_settings.Deadly) Frost.Clear(person);
         if (limbs == Voice.Topic.LimbDead) Moods.Maim(person);
+        if (_settings.HasColdLife) Live(world, slot, cold, person, around, danger, hours, limbs);
+        else ColdLife.Calm(person);
         if (limbs is { } news && !medical.Unconscious) _voice.Say(world, slot, news);
 
         if (_settings.Thirst) _thirst.Update(world, slot, cold, person, around, danger.Any, hours);
@@ -233,6 +241,20 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     }
 
     /// <summary>
+    /// Lets the cold teach the person or wear it down (<see cref="ColdLife"/>); without stress nothing leaves a fear.
+    /// </summary>
+    void Live(World world, int slot, CharacterCold cold, Person person, in Surroundings around, Danger danger, float hours, Voice.Topic? limbs)
+    {
+        bool company = danger.Friends > 0;
+        float toll = _settings.Stress && person.Heat <= ColdLife.WearsAt
+            ? _settings.Speed * ColdLife.Toll(person, company, Temper.Of(world, cold).Bold) : 0;
+        if (_settings.Stress && limbs == Voice.Topic.LimbDead) ColdLife.Maim(person);
+        var news = ColdLife.Pass(person, hours, around.Bed || around.Fire > 0, company, toll);
+        if (!_settings.Stress) ColdLife.Calm(person);
+        if (news is { } topic && limbs is null && !cold.Medical!.Unconscious && !danger.Any) _voice.Say(world, slot, topic);
+    }
+
+    /// <summary>
     /// Moves the person's moods; it says so when one takes hold.
     /// </summary>
     void Feel(World world, int slot, Person person, float hours, MedicalState medical, in Surroundings around, Danger danger)
@@ -248,11 +270,12 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// <summary>
     /// Wets or dries the person and finds the temperature its surroundings pull it to.
     /// </summary>
-    static void Expose(Person person, CharacterCold cold, in Surroundings around, Exertion exertion, float hours)
+    static void Expose(Person person, CharacterCold cold, in Surroundings around, Exertion exertion, float hours, bool hardened)
     {
         var worn = Clothing.Of(cold);
         person.Wet = Body.Wet(person.Wet, around, worn, hours);
-        person.Around = Remedies.Ease(person, Body.Pull(around, worn, person.Wet, exertion, cold.Race));
+        float pull = Body.Pull(around, worn, person.Wet, exertion, cold.Race);
+        person.Around = Remedies.Ease(person, hardened && pull < 0 ? pull * ColdLife.Felt(person) : pull);
     }
 
     /// <summary>
@@ -402,6 +425,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     public void Read(Stream stream)
     {
         Book.Read(stream);
+        _kindling.Clear();
         _view = null;
     }
 

@@ -1,7 +1,7 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.3.0, stages 1 to 4: the base,
-stress and memory, temperature, water; and the first NPC behaviour). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.4.0, stages 1 to 4: the base,
+stress and memory, temperature, water; the first NPC behaviour, and life in the cold). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
 
@@ -81,6 +81,24 @@ warm air, 150 more at a fire. The Wet effect shows from 30.
 - **Look:** it grows from the hand or foot up. Below -60 the clothing's ends frost over; ice climbs a frozen limb in 3 hours and melts as the body warms
   up; black flesh climbs a dead one in 12. Clothing frosts over or goes black through a character surface hook (`items/shaders/frost.glsl`), whose number the engine does not give to
   bare skin, so ice or dead flesh hangs on the forearm or shin bone (`ItemModels/ice-*`, `dead-*`, three steps each).
+
+### Life in the cold
+
+What the cold leaves in each person (`Weather/ColdLife.cs`). Its own setting; needs Temperature, and the fear needs Stress.
+
+- **Learning:** 6 hours at -25 or below teach a day's worth once the person is warm again (above -10), at most one day a day. Fast at first:
+  the body feels 6 % less cold after 3 days, 16 % after 10, 27 % after 30, never more than 30 %.
+- **Forgetting:** after 10 days without cold, a quarter of a day each day, down to half of the most it knew.
+- **Wear:** each hour at -75 or below wears a person 8 %, freezing 15 %, a limb lost to the cold 60 %. Less in company, for the bold, the
+  confident and those used to the cold; more alone and for the gloomy. By a fire or in a bed 4 % an hour wears off, elsewhere 1 %, half as much
+  again in company. From 50 % on it says so and shows Worn by the cold.
+- **Fear:** at 100 % it fears the cold: stress rises in it, up to 65, it learns half as fast and its hands are half as good at a fire.
+- **Getting over it:** a day of cold that stayed above -75 takes 12 % off the fear, 34 % in company, 16 % more when comforted in it. At the end
+  it is more confident and has learned two days.
+- **Lighting a fire** (`Weather/Kindling.cs`): the game's campfire burns once placed; here the selected people have to light it, about 5 seconds'
+  work, and any other open fire burns when built. In rain and wind only a part of the work lasts, for the best hands at it: in a storm none of a
+  newcomer's, 80 % after 30 days. Under a roof the weather does nothing. Fires of towns and those already burning are never touched. A campfire
+  not yet lit is unfinished in the save: without the mod, take it down and place another.
 
 ## Stress
 
@@ -197,7 +215,7 @@ after the squad, stress wears off half as fast (`Mind/WastelandLink.cs`). It doe
 
 ## Saves and multiplayer
 
-Needs are saved by lasting id (system `fleshandfear-needs`, layout 7; 1 to 6 still load) and enter the state hash; what witnesses remember likewise
+Needs are saved by lasting id (system `fleshandfear-needs`, layout 8; 1 to 7 still load) and enter the state hash; what witnesses remember likewise
 (`fleshandfear-witnesses`, layout 1). A canteen's water is the item's
 charges; foul water and a barrel's rest are the mod's tag on the item. The world's owner runs the system. A joined player's game gets the icons through the
 snapshot extra `fleshandfear:needs`, and its orders reach the server as the commands `fleshandfear:amputate` and `fleshandfear:care`.

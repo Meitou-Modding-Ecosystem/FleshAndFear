@@ -59,6 +59,12 @@ public sealed class FleshAndFearSettings
     public bool Moods { get; set; } = true;
 
     /// <summary>
+    /// Whether people learn from the cold they live through, or come to fear it.
+    /// </summary>
+    [Setting("Life in the cold", Hint = "People get used to the cold they live through, and learn to light a fire in a storm. Too much of it leaves a fear. Needs Temperature.")]
+    public bool ColdLife { get; set; } = true;
+
+    /// <summary>
     /// Whether NPCs react to and remember what the players' people do to others.
     /// </summary>
     [Setting("Witnesses", Hint = "People who see you beat down or kill someone react by their nature, and remember it for days.")]
@@ -74,6 +80,11 @@ public sealed class FleshAndFearSettings
     /// Whether moods are on: they live on stress.
     /// </summary>
     public bool HasMoods => Moods && Stress;
+
+    /// <summary>
+    /// Whether people learn from the cold: they have to feel it.
+    /// </summary>
+    public bool HasColdLife => ColdLife && Temperature;
 
     /// <summary>
     /// How much faster than Normal the needs change.

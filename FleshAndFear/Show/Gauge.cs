@@ -60,7 +60,7 @@ public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colou
             yield return new Gauge("heat", Folder + "/ff_icon_heat.png", Between(0.2f, 0.93f, (heat + 100) / 200f),
                 Vector4.Lerp(Mild, heat < 0 ? Cold : Hot, Math.Clamp(MathF.Abs(heat) / 60f, 0, 1)),
                 $"Temperature: {Feelings.Heat(heat)}" + (reading.Wet ? ", wet" : "") + Feelings.Trend(reading.Trend)
-                + Limbs("Frozen", reading.Frozen) + Limbs("Dead", reading.Dead));
+                + Limbs("Frozen", reading.Frozen) + Limbs("Dead", reading.Dead) + Feelings.Cold(reading));
         }
 
         if (reading.Stress is { } stress)

@@ -39,7 +39,7 @@ public sealed class Voice
     /// Small talk: never said over another line of the same person, whichever mod's or the game's.
     /// </summary>
     static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration,
-        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold];
+        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold, Topic.ColdUsed];
 
     readonly Dictionary<CharacterId, long> _last = [];
 
@@ -191,6 +191,31 @@ public sealed class Voice
 
         /// <inheritdoc cref="MeetAfraid"/>
         MeetBold,
+
+        /// <summary>
+        /// The cold taught something, wore someone down, left a fear, comes back over someone who fears it, and lost its hold (<see cref="Weather.ColdLife"/>).
+        /// </summary>
+        ColdUsed,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdWorn,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdMarked,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdDread,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdOvercome,
+
+        /// <summary>
+        /// A fire in foul weather will not light, and does (<see cref="Weather.Kindling"/>).
+        /// </summary>
+        FireFails,
+
+        /// <inheritdoc cref="FireFails"/>
+        FireLit,
     }
 
     static readonly Dictionary<Topic, string[]> About = new()
@@ -222,6 +247,13 @@ public sealed class Voice
         [Topic.MeetAfraid] = ["It's them. Keep walking.", "Please. I didn't tell anyone.", "Not you again..."],
         [Topic.MeetGrieving] = ["I still see it when I close my eyes.", "How do you sleep?"],
         [Topic.MeetBold] = ["I know what you did.", "I'm watching you.", "Try that with me."],
+        [Topic.ColdUsed] = ["The cold doesn't bite like it used to.", "I'm starting to know this cold."],
+        [Topic.ColdWorn] = ["One more night like that and I'm done.", "I can't get warm anymore. Not inside."],
+        [Topic.ColdMarked] = ["I can still feel it. I'll always feel it.", "Don't make me go back out in that."],
+        [Topic.ColdDread] = ["No. Not the cold again...", "It's starting. Stay close to me."],
+        [Topic.ColdOvercome] = ["I'm cold. That's all. Just cold.", "It didn't take me. It won't."],
+        [Topic.FireFails] = ["The wind keeps killing it.", "It won't catch. Everything's wet."],
+        [Topic.FireLit] = ["There. Back to the wind, small sticks first.", "It holds. Come closer, all of you."],
         [Topic.Drunk] = ["Ahh. That's better.", "That burns. Good.", "To those who didn't make it."],
     };
 
@@ -230,7 +262,7 @@ public sealed class Voice
     /// who speak at once say different ones.
     /// </summary>
     public void Say(World world, int slot, Topic topic, int? line = null) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic), line);
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails), small: Small.Contains(topic), line);
 
     void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null)
     {

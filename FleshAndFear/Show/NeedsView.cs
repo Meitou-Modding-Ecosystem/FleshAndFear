@@ -13,10 +13,11 @@ namespace FleshAndFear.Show;
 /// <paramref name="Canteen"/> how much its canteens hold (null: it has none) and <paramref name="Foul"/> whether that is foul;
 /// <paramref name="Frozen"/> and <paramref name="Dead"/> are its limbs lost to the cold, a bit each (<see cref="Weather.Frost"/>), and
 /// <paramref name="Cover"/> how far that shows on each (<see cref="Weather.Frost.Cover"/>). <paramref name="Moods"/> are
-/// its moods in the order of <see cref="Mind.Moods"/>.
+/// its moods in the order of <see cref="Mind.Moods"/>; the rest is what the cold left in it (<see cref="Weather.ColdLife"/>), the fear in percent.
 /// </summary>
 public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, string Fears = "", Trend Trend = Trend.Steady, bool Wet = false,
-    int? Canteen = null, bool Foul = false, byte Frozen = 0, byte Dead = 0, Vector4 Cover = default, Vector3 Moods = default)
+    int? Canteen = null, bool Foul = false, byte Frozen = 0, byte Dead = 0, Vector4 Cover = default, Vector3 Moods = default,
+    byte ColdStage = 0, bool ColdWorn = false, byte ColdFear = 0)
 {
     /// <summary>
     /// The reading of <paramref name="person"/>. Water is rounded up, so 0 means none is left.
@@ -33,7 +34,8 @@ public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, s
         settings.Thirst && inventory is not null && WaterItems.Canteens(inventory).Any(WaterItems.Dirty),
         Weather.Frost.Mask(person.Frozen), Weather.Frost.Mask(person.Dead),
         settings.Temperature ? new Vector4(Shown(person, 0), Shown(person, 1), Shown(person, 2), Shown(person, 3)) : default,
-        settings.HasMoods ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default);
+        settings.HasMoods ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default,
+        settings.HasColdLife ? (byte)Weather.ColdLife.Stage(person.ColdDays) : (byte)0, person.ColdWorn >= Weather.ColdLife.Worn, (byte)MathF.Ceiling(100 * person.ColdFear));
 
     /// <summary>
     /// A limb's cover in hundredths, as it crosses the network.
@@ -120,6 +122,9 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             writer.Write(reading.Dead);
             for (int limb = 0; limb < Weather.Frost.Limbs; limb++) writer.Write((sbyte)MathF.Round(100 * reading.Cover[limb]));
             for (int mood = 0; mood < Mind.Moods.Count; mood++) writer.Write((byte)reading.Moods[mood]);
+            writer.Write(reading.ColdStage);
+            writer.Write(reading.ColdWorn);
+            writer.Write(reading.ColdFear);
         }
     }
 
@@ -133,7 +138,7 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             readings[who] = new NeedsReading(Need(reader), Need(reader), Need(reader), reader.ReadString(), (Trend)reader.ReadByte(), reader.ReadBoolean(),
                 reader.ReadInt32() is var canteen and >= 0 ? canteen : null, reader.ReadBoolean(), reader.ReadByte(), reader.ReadByte(),
                 new Vector4(reader.ReadSByte(), reader.ReadSByte(), reader.ReadSByte(), reader.ReadSByte()) / 100,
-                new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()));
+                new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()), reader.ReadByte(), reader.ReadBoolean(), reader.ReadByte());
         }
 
         return new NeedsView(readings);

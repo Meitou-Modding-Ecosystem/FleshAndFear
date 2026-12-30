@@ -10,9 +10,9 @@ namespace FleshAndFear.Needs;
 public sealed class PeopleBook
 {
     /// <summary>
-    /// The save layout's version: 2 added the mind (memories, the last foe, panic), 3 the wetness, 4 illness and boiling, 5 frozen limbs, 6 drink and moods, 7 tea, cloth and comfort.
+    /// The save layout's version: 2 added the mind (memories, the last foe, panic), 3 the wetness, 4 illness and boiling, 5 frozen limbs, 6 drink and moods, 7 tea, cloth and comfort, 8 life in the cold.
     /// </summary>
-    public const int SaveVersion = 7;
+    public const int SaveVersion = 8;
 
     /// <summary>
     /// The people by lasting id.
@@ -70,7 +70,7 @@ public sealed class PeopleBook
             w.Write(person.BoilHours);
             foreach (float limb in person.Frozen.Concat(person.Dead)) w.Write(limb);
             w.Write(person.DrunkHours);
-            foreach (float value in person.Moods.Append(person.TeaHours).Append(person.CoolHours).Append(person.ComfortHours)) w.Write(value);
+            foreach (float value in person.Moods.Append(person.TeaHours).Append(person.CoolHours).Append(person.ComfortHours).Concat(person.ColdLife)) w.Write(value);
         }
     }
 
@@ -147,6 +147,7 @@ public sealed class PeopleBook
             person.DrunkHours = r.ReadSingle();
             for (int mood = 0; mood < person.Moods.Length; mood++) person.Moods[mood] = r.ReadSingle();
             if (version >= 7) (person.TeaHours, person.CoolHours, person.ComfortHours) = (r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            if (version >= 8) person.ColdLife = [.. person.ColdLife.Select(_ => r.ReadSingle())];
         }
     }
 
@@ -170,7 +171,7 @@ public sealed class PeopleBook
             hasher.Add(person.BoilHours);
             foreach (float limb in person.Frozen.Concat(person.Dead)) hasher.Add(limb);
             hasher.Add(person.DrunkHours);
-            foreach (float value in person.Moods.Append(person.TeaHours).Append(person.CoolHours).Append(person.ComfortHours)) hasher.Add(value);
+            foreach (float value in person.Moods.Append(person.TeaHours).Append(person.CoolHours).Append(person.ComfortHours).Concat(person.ColdLife)) hasher.Add(value);
         }
     }
 

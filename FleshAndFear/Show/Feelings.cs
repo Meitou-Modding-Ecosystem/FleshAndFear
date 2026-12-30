@@ -40,6 +40,18 @@ public static class Feelings
     };
 
     /// <summary>
+    /// What the cold left in someone, for the end of the temperature's tooltip: nothing for most people.
+    /// </summary>
+    public static string Cold(in NeedsReading reading) => reading.ColdStage switch
+    {
+        0 => "",
+        1 => ". Getting used to the cold",
+        2 => ". Used to the cold: feels it less, can light a fire in rain",
+        3 => ". Hardened by the cold: can light a fire in a storm",
+        _ => ". Veteran of the cold: can light a fire in any storm",
+    } + (reading.ColdFear > 0 ? $". Fears the cold ({reading.ColdFear} %): good nights in company end it" : reading.ColdWorn ? ". Worn by the cold: needs rest by a fire" : "");
+
+    /// <summary>
     /// How someone this stressed feels.
     /// </summary>
     public static string Stress(float stress) => stress switch

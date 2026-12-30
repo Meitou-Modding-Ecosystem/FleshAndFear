@@ -135,7 +135,7 @@ public sealed class Person
     public Memory Remember(Kind kind)
     {
         if (!Memories.TryGetValue(kind.Key, out var memory)) Memories[kind.Key] = memory = new Memory();
-        memory.Name = kind.Name;
+        (memory.Name, memory.IsOne) = (kind.Name, kind.IsOne);
         return memory;
     }
 }

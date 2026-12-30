@@ -50,6 +50,7 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
 
     public void Initialize(ModContext context)
     {
+        FleshAndFearApi.Log = context.Log;
         var settings = new FleshAndFearSettings();
         WhatsNewWindow.Add(context, context.AddSettings(settings));
         foreach (var effect in NeedEffects.All) context.AddStatusEffect(effect);

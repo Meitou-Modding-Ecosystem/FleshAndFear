@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.0",
+    "lines": [
+      "Someone in panic now shows it: Panicking means they are running for their life and will not listen until they get away.",
+      "With The Wasteland Remembers installed, stress wears off half as fast while someone is out hunting you. It is not needed.",
+      "Other mods can now have your people fear one person by name, frighten or calm them, and hear when they panic, beat a fear or die of a need.",
+      "Thanks to Alec, who makes The Wasteland Remembers and wrote this."
+    ]
+  },
+  {
     "version": "0.2.0",
     "lines": [
       "People who see you beat down or kill someone now react by their nature: some run, some back off, some follow you, some go to the body.",

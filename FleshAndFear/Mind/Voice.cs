@@ -19,6 +19,12 @@ public sealed class Voice
 
     static readonly string[] Overcoming = ["That's the last time I fear the {0}.", "So the {0} can bleed.", "I'm not afraid of you anymore."];
 
+    /// <summary>
+    /// The same of one person by name.
+    /// </summary>
+    static readonly string[] DreadingOne = ["{0}. Not again...", "That's {0}. I remember.", "Keep {0} away from me."],
+        OvercomingOne = ["That's the last time I fear {0}.", "So {0} can bleed.", "I'm not afraid of you anymore, {0}."];
+
     static readonly string[] Chilling = ["It's getting cold. We need a fire.", "I can see my breath.", "I need something warmer to wear."];
 
     static readonly string[] Freezing = ["I can't feel my hands...", "So cold... I just want to sleep.", "We'll freeze out here."];
@@ -45,12 +51,12 @@ public sealed class Voice
     /// <summary>
     /// Someone sees a kind it fears.
     /// </summary>
-    public void Dread(World world, CharacterId who, string kind) => Say(world, who, Dreading, kind, always: false, small: true);
+    public void Dread(World world, CharacterId who, string kind, bool one = false) => Say(world, who, one ? DreadingOne : Dreading, kind, always: false, small: true);
 
     /// <summary>
     /// Someone beat a fear.
     /// </summary>
-    public void Overcome(World world, CharacterId who, string kind) => Say(world, who, Overcoming, kind, always: true, small: false);
+    public void Overcome(World world, CharacterId who, string kind, bool one = false) => Say(world, who, one ? OvercomingOne : Overcoming, kind, always: true, small: false);
 
     /// <summary>
     /// Someone's heat or wetness went past the point where it hurts.

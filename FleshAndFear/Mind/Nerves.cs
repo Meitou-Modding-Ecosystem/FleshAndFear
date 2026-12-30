@@ -177,10 +177,19 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
     }
 
     /// <summary>
+    /// Another mod frightens the person, never as far as panic, or calms it with less than 0.
+    /// </summary>
+    public void Frighten(Person person, float stress)
+    {
+        if (stress < 0) person.Stress = MathF.Max(0, person.Stress + stress);
+        else Raise(person, stress, OutnumberedStop);
+    }
+
+    /// <summary>
     /// The kind of the character <paramref name="id"/>, or null when it left the world or is nothing to remember.
     /// </summary>
     public Kind? KindOf(World world, CharacterId id) =>
-        world.Characters.TryResolveNext(id, out int slot) && world.Characters.Cold(slot) is { } cold ? Kind.Of(cold, relations) : null;
+        world.Characters.TryResolveNext(id, out int slot) && world.Characters.Cold(slot) is { } cold ? Kind.Of(world, id, cold, relations) : null;
 
     /// <summary>
     /// Adds stress at the pace set, up to <paramref name="stop"/>; nothing with Stress off.

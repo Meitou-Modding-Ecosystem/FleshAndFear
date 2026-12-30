@@ -88,6 +88,11 @@ public static class NeedEffects
     ]);
 
     /// <summary>
+    /// Running in <see cref="Mind.Panic"/>, deaf to the player: named before all others, Afraid too, as the player must see it.
+    /// </summary>
+    public static readonly StatusEffect Panicking = Bad("panicking", "Panicking", "Running for its life. It won't listen until it gets away.", 1, []) with { Priority = 2 };
+
+    /// <summary>
     /// Tea inside, and a wet cloth around the neck.
     /// </summary>
     public static readonly StatusEffect Warmed = Good("warmed", "Hot tea", "Warm inside: the cold bites less."),
@@ -107,7 +112,7 @@ public static class NeedEffects
     /// <summary>
     /// Every effect the mod registers.
     /// </summary>
-    public static IReadOnlyList<StatusEffect> All { get; } = [Thirsty, Cold, Hot, Wet, Sick, Drunk, FrozenLimb, .. DeadLimbs, Poisoned, Tense, Afraid, Warmed, Cooled, .. Moods];
+    public static IReadOnlyList<StatusEffect> All { get; } = [Thirsty, Cold, Hot, Wet, Sick, Drunk, FrozenLimb, .. DeadLimbs, Poisoned, Tense, Afraid, Panicking, Warmed, Cooled, .. Moods];
 
     /// <summary>
     /// Puts on the effects the person's needs call for and takes off the others.
@@ -128,6 +133,7 @@ public static class NeedEffects
         for (int mood = 0; mood < Moods.Length; mood++) Tier(world, who, Moods[mood], Mind.Moods.Tier(person, mood));
         Tier(world, who, Tense, person.Stress is >= 40 and < 70 ? 1 : 0);
         Tier(world, who, Afraid, person.Stress >= 90 ? 2 : person.Stress >= 70 ? 1 : 0);
+        Tier(world, who, Panicking, person.Panicking ? 1 : 0);
     }
 
     /// <summary>

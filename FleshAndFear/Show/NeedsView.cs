@@ -89,6 +89,11 @@ public enum Trend : byte
 public sealed record NeedsView(IReadOnlyDictionary<CharacterId, NeedsReading> Readings)
 {
     /// <summary>
+    /// The latest flashes of burning gas.
+    /// </summary>
+    public IReadOnlyList<Weather.Flash> Flashes { get; init; } = [];
+
+    /// <summary>
     /// The reading of <paramref name="who"/> in <paramref name="snapshot"/>, or null for someone without needs.
     /// </summary>
     public static NeedsReading? Of(WorldSnapshot? snapshot, CharacterId who) =>
@@ -97,7 +102,7 @@ public sealed record NeedsView(IReadOnlyDictionary<CharacterId, NeedsReading> Re
 
 /// <summary>
 /// Writes <see cref="NeedsView"/> for a joined player's game and reads it back there: each need in one byte, then the fears, the trend, the wetness, the canteen,
-/// the limbs and the moods.
+/// the limbs and the moods; last the flashes.
 /// </summary>
 public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
 {
@@ -136,6 +141,15 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             writer.Write(reading.Winded);
             writer.Write(reading.Machine);
         }
+
+        writer.Write((byte)Math.Min(extra.Flashes.Count, byte.MaxValue));
+        foreach (var (tick, at) in extra.Flashes.Take(byte.MaxValue))
+        {
+            writer.Write(tick);
+            writer.Write(at.X);
+            writer.Write(at.Y);
+            writer.Write(at.Z);
+        }
     }
 
     public NeedsView Read(BinaryReader reader)
@@ -151,7 +165,9 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
                 new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()), reader.ReadByte(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadByte(), reader.ReadBoolean());
         }
 
-        return new NeedsView(readings);
+        var flashes = new Weather.Flash[reader.ReadByte()];
+        for (int k = 0; k < flashes.Length; k++) flashes[k] = new(reader.ReadInt64(), new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()));
+        return new NeedsView(readings) { Flashes = flashes };
     }
 
     /// <summary>

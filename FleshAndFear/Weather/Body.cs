@@ -17,7 +17,7 @@ public static class Body
     /// <summary>
     /// The pull of effort, of a body all in metal in the heat, and of a fire at one's feet.
     /// </summary>
-    const float RunningPull = 8, FightingPull = 12, MetalPull = 25, FirePull = 90;
+    const float RunningPull = 8, FightingPull = 12, DiggingPull = 20, MetalPull = 25, FirePull = 90;
 
     /// <summary>
     /// The most a fire warms to: it never overheats anyone.
@@ -25,11 +25,13 @@ public static class Body
     public const float Cosy = 20;
 
     /// <summary>
-    /// What is left of heat and cold under a roof, of cold in full clothes, of the sun's heat under a hat, and of cold in a bed.
+    /// How much of what a roof still lets in deep rock keeps out.
     /// </summary>
-    // How much of what a roof still lets in deep rock keeps out.
     const float RockKeeps = 0.75f;
 
+    /// <summary>
+    /// What is left of heat and cold under a roof, of cold in full clothes, of the sun's heat under a hat, and of cold in a bed.
+    /// </summary>
     const float RoofShare = 0.4f, ClothedShare = 0.5f, HatShare = 0.85f, BedShare = 0.5f;
 
     /// <summary>
@@ -64,7 +66,7 @@ public static class Body
         else if (pull > 0 && worn.Hat && around.Sun > 0) pull *= HatShare;
 
         pull += RainPull * around.Rain + WindPull * around.Wind * (1 + soaked) + SoakedPull * soaked;
-        pull += exertion switch { Exertion.Fighting => FightingPull, Exertion.Running => RunningPull, _ => 0 };
+        pull += exertion switch { Exertion.Fighting => FightingPull, Exertion.Digging => DiggingPull, Exertion.Running => RunningPull, _ => 0 };
         if (pull > 0) pull += MetalPull * worn.Metal * MathF.Min(pull / 50, 1);
 
         var (heat, cold) = HardinessOf(race);

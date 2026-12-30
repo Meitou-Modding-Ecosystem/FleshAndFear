@@ -19,6 +19,8 @@ public sealed class ElementTests
 
     static Surroundings Of(Element element) => element switch
     {
+        Element.Gas => Surroundings.Mild with { Gas = 1 },
+        Element.Flames => Surroundings.Mild with { Flames = 1 },
         Element.Acid => new(0, 1, 0, 0, false, 1, 0) { AcidRain = true },
         Element.Dust => new(0, 0, 0.5f, 0, false, 1, 0) { Dust = 1 },
         Element.Rain => new(0, 0.6f, 0, 0, false, 1, 0),
@@ -87,6 +89,8 @@ public sealed class ElementTests
     }
 
     [Theory]
+    [InlineData(Element.Gas, true)]
+    [InlineData(Element.Flames, true)]
     [InlineData(Element.Acid, true)]
     [InlineData(Element.Dust, false)]
     [InlineData(Element.Rain, false)]
@@ -126,6 +130,8 @@ public sealed class ElementTests
     }
 
     [Theory]
+    [InlineData(Element.Gas)]
+    [InlineData(Element.Flames)]
     [InlineData(Element.Acid)]
     [InlineData(Element.Dust)]
     [InlineData(Element.Rain)]

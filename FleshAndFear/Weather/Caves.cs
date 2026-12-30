@@ -15,7 +15,10 @@ public readonly record struct Cave(Vector2 Mouth, Vector3 Inside, bool Open);
 /// </summary>
 public static class Caves
 {
-    const string Mod = "Excavation";
+    /// <summary>
+    /// The name of its assembly.
+    /// </summary>
+    internal const string Mod = "Excavation";
 
     /// <summary>
     /// Ticks a list is kept, and how far from the entrance the rock evens out the weather in full.

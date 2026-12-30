@@ -73,7 +73,14 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         _panic = new Panic(Book);
         _thirst = new Thirst(settings, Book, _voice);
         _care = new Care(settings, Book, _voice, _thirst, _panic);
-        _kindling = new Kindling(Book, _voice, isFire ?? (site => fires?.IsFire(site) == true), _feel);
+        Flashes = new Flashes(settings, Book, _nerves.Frighten);
+        _kindling = new Kindling(Book, _voice, isFire ?? (site => fires?.IsFire(site) == true), _feel, (world, at) =>
+        {
+            if (!Flashes.Lit(world, at)) return false;
+            // Seen at once, not with the next update.
+            _view = null;
+            return true;
+        });
     }
 
     /// <summary>
@@ -85,6 +92,11 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// Seconds a need at its worst knocks someone out for; it happens again while the need lasts.
     /// </summary>
     public const float FaintSeconds = 30;
+
+    /// <summary>
+    /// The gas that went up.
+    /// </summary>
+    public Flashes Flashes { get; }
 
     /// <summary>
     /// Everyone's needs.
@@ -140,7 +152,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
             if (Book.Find(cold.LastingId) is { } person) readings[table.IdOf(slot)] = NeedsReading.Of(person, _settings, cold.Inventory);
         }
 
-        return new NeedsView(readings);
+        return new NeedsView(readings) { Flashes = Flashes.Latest(world) };
     }
 
     /// <summary>
@@ -169,6 +181,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         var danger = _look(world, slot);
         var around = _feel(world, slot);
         var exertion = Exertions.Of(cold, hot.Velocity);
+        if (exertion == Exertion.Light && Digging.Is(world, slot, cold)) exertion = Exertion.Digging;
         float heat = person.Heat, wet = person.Wet;
         if (_settings.Temperature) Expose(person, cold, around, exertion, hours, _settings.HasColdLife);
         else (person.Around, person.Wet) = (0, 0);
@@ -436,6 +449,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     {
         Book.Read(stream);
         _kindling.Clear();
+        Flashes.Clear();
         _view = null;
     }
 

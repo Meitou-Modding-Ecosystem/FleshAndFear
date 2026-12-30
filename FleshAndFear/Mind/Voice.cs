@@ -233,23 +233,34 @@ public sealed class Voice
         FireLit,
 
         /// <summary>
+        /// Someone lights a fire in poison gas (<see cref="Weather.Flashes"/>).
+        /// </summary>
+        SmellsGas,
+
+        /// <summary>
         /// An NPC gets out of the weather, in the order of <see cref="Weather.Element"/>.
         /// </summary>
+        FleeGas,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeFlames,
+
+        /// <inheritdoc cref="FleeGas"/>
         FleeAcid,
 
-        /// <inheritdoc cref="FleeAcid"/>
+        /// <inheritdoc cref="FleeGas"/>
         FleeDust,
 
-        /// <inheritdoc cref="FleeAcid"/>
+        /// <inheritdoc cref="FleeGas"/>
         FleeRain,
 
-        /// <inheritdoc cref="FleeAcid"/>
+        /// <inheritdoc cref="FleeGas"/>
         FleeCold,
 
-        /// <inheritdoc cref="FleeAcid"/>
+        /// <inheritdoc cref="FleeGas"/>
         FleeHeat,
 
-        /// <inheritdoc cref="FleeAcid"/>
+        /// <inheritdoc cref="FleeGas"/>
         FleeDark,
 
         /// <summary>
@@ -297,6 +308,9 @@ public sealed class Voice
         [Topic.ColdOvercome] = ["I'm cold. That's all. Just cold.", "It didn't take me. It won't."],
         [Topic.FireFails] = ["The wind keeps killing it.", "It won't catch. Everything's wet."],
         [Topic.FireLit] = ["There. Back to the wind, small sticks first.", "It holds. Come closer, all of you."],
+        [Topic.SmellsGas] = ["Not here. One spark and all of this burns.", "Smell that? Light it and we all go up.", "This is gas. Somewhere else, please."],
+        [Topic.FleeGas] = ["*cough* Gas! Get out of it!", "*cough* Can't... breathe...", "Don't breathe it! Run!"],
+        [Topic.FleeFlames] = ["Fire! Get back!", "It's burning! Run!", "Away from the flames!"],
         [Topic.FleeAcid] = ["It burns! Get inside!", "Acid! Under a roof, now!", "My skin... run!"],
         [Topic.FleeDust] = ["Can't see a thing. Inside.", "Sand in my teeth. I'm not standing in this.", "Here it comes. Get to a wall."],
         [Topic.FleeRain] = ["Not getting soaked today.", "Rain. Finally. From in there, though.", "Come on, in, before it gets worse."],
@@ -317,7 +331,7 @@ public sealed class Voice
     /// who speak at once say different ones.
     /// </summary>
     public void Say(World world, int slot, Topic topic, int? line = null) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails or Topic.Winded or Topic.LosingThem or Topic.Overheating), small: Small.Contains(topic), line);
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails or Topic.SmellsGas or Topic.Winded or Topic.LosingThem or Topic.Overheating), small: Small.Contains(topic), line);
 
     void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null)
     {

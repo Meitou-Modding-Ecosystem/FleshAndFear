@@ -104,7 +104,8 @@ public sealed class StrainSystem(FleshAndFearSettings settings, PopulationData? 
         var effort = Find(cold.LastingId);
         var person = book?.Find(cold.LastingId);
         bool danger = settings.Breath && !medical.Incapacitated && (cold.InCombat || cold.Fleeing || person is { Panicking: true } || _hunted.Contains(slot));
-        if (effort is null && !danger) return;
+        bool labours = settings.Breath && cold.Race is { IsRobot: true } && !medical.Incapacitated && Digging.Is(world, slot, cold);
+        if (effort is null && !danger && !labours) return;
 
         var who = table.IdOf(slot);
         if (medical.Dead)
@@ -123,7 +124,9 @@ public sealed class StrainSystem(FleshAndFearSettings settings, PopulationData? 
         bool running = !medical.Incapacitated && cold.CarriedBy.IsNone && speed > walk * RunningShare;
         float cool = build.Machine ? Exhaustion.Cool(_feel(world, slot)) : 1;
         int before = Exhaustion.Tier(effort.Left);
-        bool shut = Exhaustion.Pass(effort, build, seconds, running, speed > walk * MovingShare, LastsOf(world, who, cold, stats, medical, build, person, cool), cool);
+        bool shut = false;
+        if (labours && effort.Danger <= 0) Exhaustion.Labour(effort, seconds, cool);
+        else shut = Exhaustion.Pass(effort, build, seconds, running, speed > walk * MovingShare, LastsOf(world, who, cold, stats, medical, build, person, cool), cool);
         if (shut && settings.Deadly)
         {
             _voice.Say(world, slot, Voice.Topic.ShutDown);
@@ -182,6 +185,18 @@ public sealed class StrainSystem(FleshAndFearSettings settings, PopulationData? 
         float capacity = cold.Race is { } race ? MedicalState.BloodCapacity(race, stats.Strength, true, medical.ScaleK) : 0;
         return Exhaustion.Lasts(build, stats.Athletics, load, capacity > 0 ? medical.Blood / capacity : 1,
             cold.IsPlayer ? (rested ?? KenZzzLink.Stamina)(world, who) : null, person);
+    }
+
+    /// <summary>
+    /// Heats the machine in <paramref name="slot"/> at once, by <paramref name="points"/> of what it has left.
+    /// </summary>
+    public void Scorch(World world, int slot, float points)
+    {
+        if (!settings.Breath || world.Characters.Cold(slot) is not { Race.IsRobot: true }) return;
+
+        ulong id = world.LastingIds.GetOrGive(world.Characters.IdOf(slot)).Value;
+        if (!_efforts.TryGetValue(id, out var effort)) _efforts[id] = effort = new Effort();
+        effort.Move(-points);
     }
 
     /// <summary>

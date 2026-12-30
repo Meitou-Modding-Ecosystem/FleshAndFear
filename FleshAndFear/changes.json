@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.7.0",
+    "lines": [
+      "Everyone but fighters runs from poison gas and drifting flames, guards and workers too, and stays away until the place is clear. Your own people warn you and wait for your order.",
+      "Do not light a campfire in poison gas: it goes up in a flash that burns and frightens everybody near, friend and foe. Whoever lights it warns you first.",
+      "With Excavation: digging makes people thirsty twice as fast and heats them, which helps in the snow and hurts in the desert. Robots that dig run hot."
+    ]
+  },
+  {
     "version": "0.6.0",
     "lines": [
       "Townspeople with nothing to do mind the weather: they run from acid rain and dust storms, get out of the rain, and come back out when it is over.",

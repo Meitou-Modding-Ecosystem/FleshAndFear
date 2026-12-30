@@ -77,7 +77,8 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
         context.RegisterCommand(CareCodec.Name, new CareCodec(), NeedsSystem.Allows);
         var gauges = new GaugeRow(context.Folder);
         context.AddUi(gauges);
-        context.AddFrame(frame => gauges.View = frame.Snapshot.Extra<NeedsView>());
+        var flashes = new FlashLook(context);
+        context.AddFrame(frame => flashes.Show(gauges.View = frame.Snapshot.Extra<NeedsView>()));
         GaugeRow.AddDock(context.MeitouUi);
         FrostLook.Add(context);
         context.AddFrame(new BodySounds(context, settings).Frame);

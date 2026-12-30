@@ -24,6 +24,16 @@ namespace FleshAndFear.Weather;
 public enum Element
 {
     /// <summary>
+    /// Poison gas.
+    /// </summary>
+    Gas,
+
+    /// <summary>
+    /// Flames: a burning beam or whirlwind.
+    /// </summary>
+    Flames,
+
+    /// <summary>
     /// Acid rain.
     /// </summary>
     Acid,
@@ -56,7 +66,7 @@ public enum Element
 
 /// <summary>
 /// Idle townspeople who get out of the weather (docs/flesh-and-fear.md "People and the weather"): under a roof, to a fire, to a well and shade, to a
-/// lamp. Only who has nothing to do: guards, shops, patrols and fights go on. The game walks them; a filter on what they want keeps them there.
+/// lamp. Only who has nothing to do: guards, shops, patrols and fights go on. Out of gas and flames everyone runs who is not fighting. The game walks them; a filter on what they want keeps them there.
 /// <paramref name="feel"/>, <paramref name="places"/> and <paramref name="idle"/> stand in for the world in tests.
 /// </summary>
 public sealed class Refuges(
@@ -82,6 +92,16 @@ public sealed class Refuges(
     /// How much worn protection makes dust, rain or acid bearable.
     /// </summary>
     const float Covered = 0.5f;
+
+    /// <summary>
+    /// How much worn protection makes gas and flames harmless.
+    /// </summary>
+    const float Proof = 0.95f;
+
+    /// <summary>
+    /// The least and the most ticks someone keeps out of the way of gas or flames, and between two words of a player's person in them.
+    /// </summary>
+    const int Wary = 300, Waits = 9000, Warns = 600;
 
     /// <summary>
     /// How bold someone is who stays out in rain and dust, and how timid who fears the dark.
@@ -135,6 +155,11 @@ public sealed class Refuges(
         public bool There, AtWell, Ran;
 
         /// <summary>
+        /// Where it was when it set out: it goes back when that is clear.
+        /// </summary>
+        public Vector3 Origin;
+
+        /// <summary>
         /// The cave it goes into: to the entrance first, or the walk may lead over the rock to above the last room.
         /// </summary>
         public Cave? Cave;
@@ -153,7 +178,7 @@ public sealed class Refuges(
     /// <summary>
     /// When each one who found no refuge, or came back from one, may look again.
     /// </summary>
-    readonly SortedDictionary<int, (CharacterId Who, long Tick)> _again = [];
+    readonly SortedDictionary<int, (CharacterId Who, long Tick, bool Stuck)> _again = [];
 
     /// <summary>
     /// What <paramref name="slot"/>'s character is getting away from, and whether it is there; null when it is not.
@@ -175,8 +200,11 @@ public sealed class Refuges(
     {
         bool robot = cold.Race is { IsRobot: true };
         var worn = Clothing.Of(cold);
+        bool Proofed(WeatherAffecting kind) => cold.Race?.ImmuneTo(kind) == true || WeatherSystem.Protection(cold, kind) >= Proof;
         bool Bears(WeatherAffecting kind) => cold.Race?.ImmuneTo(kind) == true || WeatherSystem.Protection(cold, kind) >= Covered;
 
+        if (around.Gas > 0 && !Proofed(WeatherAffecting.Gas)) return Element.Gas;
+        if (around.Flames > 0 && !Proofed(WeatherAffecting.Burning)) return Element.Flames;
         if (around.AcidRain && !Bears(WeatherAffecting.Acid)) return Element.Acid;
         if (temper.Bold <= Hardy)
         {
@@ -214,22 +242,38 @@ public sealed class Refuges(
         or TaskType.StandAtGuardNodeHomebuildingIndoorsOnly or TaskType.StandAtGuardNodeHometownOutside or TaskType.StandAtGeneralNode || Travels(goal);
 
     /// <summary>
+    /// Whether a goal is work someone leaves for gas or flames, and would go back to in the middle of them.
+    /// </summary>
+    static bool Works(TaskType goal) => goal is TaskType.OperateMachinery or TaskType.PretendToOperateMachinery or TaskType.OperateAutomaticMachinery or TaskType.DeliverResources or TaskType.StandAtShopkeeperNode or TaskType.StandAtDefensiveNode
+        or TaskType.StandAtBuildingGuardNode or TaskType.StandAtBuildingDefensiveNode or TaskType.StandAtNode or TaskType.ManTheGate or TaskType.ManATurret or TaskType.ManATurretOnBuilding
+        or TaskType.SlaveWatching or TaskType.AutoLabouringMines or TaskType.AutoLabouringMinesPretend or TaskType.GoHomebuilding or TaskType.GoToTheBarAndDrink or TaskType.RunAroundTownLookingForPeople or TaskType.FollowSquadleader;
+
+    static bool Deadly(Element from) => from is Element.Gas or Element.Flames;
+
+    /// <summary>
     /// Whether the character is an NPC with nothing to do who can walk.
     /// </summary>
     bool Free(World world, int slot, CharacterCold cold)
     {
-        if (cold.IsPlayer || SquadRegistry.IsAnimal(cold) || cold.SlaveState is 1 or 2 || cold.IsImprisoned || cold.InCombat) return false;
-        if (cold is not { Medical: { Dead: false, Incapacitated: false }, InSomething: HeldState.None, Gunning: null, NpcClass: not FundamentalType.Trader }) return false;
-        if (!cold.CarriedBy.IsNone) return false;
-
-        var who = world.Characters.IdOf(slot);
-        if (world.SystemOf<DialogueSystem>() is { } talk && (talk.IsSpeaking(who) || talk.IsInConversation(who) || talk.Trades(world, slot))) return false;
-
+        if (cold.NpcClass == FundamentalType.Trader || !Able(world, slot, cold)) return false;
         if (idle is not null) return idle(world, slot);
 
         // Someone kept from loitering may want nothing at all.
         if (cold.Ai?.Goal is not { } goal) return _stays.ContainsKey(slot);
         return _stays.ContainsKey(slot) ? Drifts(goal.Task.Type) : Loiters(goal.Task.Type) || Leads(world, slot, cold);
+    }
+
+    /// <summary>
+    /// Whether the character is an NPC on its feet that neither fights nor talks; <paramref name="hurried"/>: talk does not hold it, only a trade does.
+    /// </summary>
+    static bool Able(World world, int slot, CharacterCold cold, bool hurried = false)
+    {
+        if (cold.IsPlayer || SquadRegistry.IsAnimal(cold) || cold.SlaveState is 1 or 2 || cold.IsImprisoned || cold.InCombat) return false;
+        if (cold is not { Medical: { Dead: false, Incapacitated: false }, InSomething: HeldState.None, Gunning: null }) return false;
+        if (!cold.CarriedBy.IsNone) return false;
+
+        var who = world.Characters.IdOf(slot);
+        return world.SystemOf<DialogueSystem>() is not { } talk || !(!hurried && (talk.IsSpeaking(who) || talk.IsInConversation(who)) || talk.Trades(world, slot));
     }
 
     /// <summary>
@@ -256,6 +300,8 @@ public sealed class Refuges(
         foreach (var (slot, stay) in _stays.ToList())
             if (!Keep(world, slot, stay)) End(world, slot, stay);
 
+        if (feel is not null || Hazards.Any(world)) Escape(world);
+
         // Everyone gets a look in turn, so a full town costs little in any one tick.
         var table = world.Characters;
         int turns = LookTicks / NeedsSystem.UpdateTicks, turn = (int)(world.Tick / NeedsSystem.UpdateTicks % turns), left = AtOnce;
@@ -275,6 +321,84 @@ public sealed class Refuges(
     }
 
     /// <summary>
+    /// Sends everyone out of gas and flames who stands in them, and the idle who see them come: looked at each time, for they harm within seconds.
+    /// </summary>
+    void Escape(World world)
+    {
+        var table = world.Characters;
+        for (int slot = 0; slot < table.Next.Length; slot++)
+        {
+            if (!table.Next[slot].Alive || table.Next[slot].Dormant || table.Cold(slot) is not { } cold) continue;
+            if (_stays.TryGetValue(slot, out var stay) && Deadly(stay.From) || feel is null && world.Sight.Inside(slot)) continue;
+
+            var around = Outside(world, slot);
+            float close = MathF.Max(around.Gas, around.Flames);
+            if (close <= 0 || Drives(around, cold, default, 12) is not { } from || !Deadly(from)) continue;
+
+            var who = table.IdOf(slot);
+            if (_again.TryGetValue(slot, out var again) && again.Who == who && world.Tick < again.Tick && (cold.IsPlayer || again.Stuck)) continue;
+            if (cold.IsPlayer)
+            {
+                // The player's people wait for the player, but say so.
+                if (close < 1 || cold.Medical is not { Dead: false, Incapacitated: false }) continue;
+                _again[slot] = (who, world.Tick + Warns, false);
+                _voice.Say(world, slot, Voice.Topic.FleeGas + (int)from);
+                continue;
+            }
+
+            if (close >= 1 ? !Able(world, slot, cold, hurried: true) : stay is null && !Free(world, slot, cold)) continue;
+
+            var at = table.Next[slot].Position;
+            if ((places is null ? Hazards.Out(world, at) : places(world, slot, from)) is not { } to)
+            {
+                _again[slot] = (who, world.Tick + LookTicks, true);
+                continue;
+            }
+
+            _stays[slot] = stay = new Stay(who, from, world.Tick) { Ran = true, Origin = at };
+            cold.RunSpeed = SpeedMode.Free;
+            _voice.Say(world, slot, Voice.Topic.FleeGas + (int)from);
+            Send(world, stay, to);
+        }
+    }
+
+    /// <summary>
+    /// Keeps someone out of the way of gas or flames, which drift; false when they are gone from where it was.
+    /// </summary>
+    bool KeepAway(World world, int slot, Stay stay, CharacterCold cold)
+    {
+        var front = cold.OrderQueue.Front;
+        bool walking = front is { IsMove: true };
+        if (walking ? Flat(front!.Point, stay.Goal) > 1 : front is not null) return false;
+        if (!Able(world, slot, cold, hurried: true)) return false;
+        if (!walking && cold.Ai?.Goal is { } goal && !Drifts(goal.Task.Type) && !Works(goal.Task.Type)) return false;
+
+        var here = world.Characters.Next[slot].Position;
+        bool near = Near(world, slot);
+        if (!walking && !stay.There)
+        {
+            (stay.There, stay.Since) = (true, world.Tick);
+            Slow(cold, stay);
+        }
+
+        // It came after them, or lies where they are going.
+        if (places is null && (stay.There ? near : !Hazards.Safe(world, stay.Goal)))
+        {
+            if (Hazards.Out(world, here) is not { } to) return true;
+            (stay.There, stay.Since, stay.Ran) = (false, world.Tick, true);
+            cold.RunSpeed = SpeedMode.Free;
+            Send(world, stay, to);
+            return true;
+        }
+
+        long age = world.Tick - stay.Since;
+        if (!stay.There) return age < LongestWalk;
+        return age < Wary || age < Waits && (places is null ? !Hazards.Safe(world, stay.Origin) : near);
+    }
+
+    bool Near(World world, int slot) => Outside(world, slot) is var around && (around.Gas > 0 || around.Flames > 0);
+
+    /// <summary>
     /// Sends the character off if something outside drives it; false when nothing does.
     /// </summary>
     bool SetOut(World world, int slot, CharacterCold cold)
@@ -283,11 +407,11 @@ public sealed class Refuges(
         var who = world.Characters.IdOf(slot);
         // Its temper goes by its lasting id, given only to those the weather could drive off at all.
         if (Drives(around, cold, new Temper(-100, 0), HourOf(world)) is not null) world.LastingIds.GetOrGive(who);
-        if (Drives(around, cold, Temper.Of(world, cold), HourOf(world)) is not { } from)
+        if (Drives(around, cold, Temper.Of(world, cold), HourOf(world)) is not { } from || Deadly(from))
         {
             if (around.Rain < RainFrom || cold.Race is not { IsRobot: true }) return false;
 
-            _again[slot] = (who, world.Tick + Again);
+            _again[slot] = (who, world.Tick + Again, false);
             _voice.Say(world, slot, Voice.Topic.RobotRain);
             return false;
         }
@@ -301,14 +425,14 @@ public sealed class Refuges(
         var cave = known is null && places is null ? Cave(world, slot) : null;
         if ((known ?? Entrance(world, cave)) is not { } to)
         {
-            _again[slot] = (who, world.Tick + Again);
+            _again[slot] = (who, world.Tick + Again, false);
             return true;
         }
 
         var stay = new Stay(who, from, world.Tick) { AtWell = well is not null, Cave = cave, Ran = from is Element.Acid or Element.Dust };
         _stays[slot] = stay;
         if (stay.Ran) cold.RunSpeed = SpeedMode.Free;
-        if (from == Element.Acid || who.Slot % 2 == 0) _voice.Say(world, slot, Voice.Topic.FleeAcid + (int)from);
+        if (from == Element.Acid || who.Slot % 2 == 0) _voice.Say(world, slot, Voice.Topic.FleeGas + (int)from);
         Send(world, stay, to);
         return true;
     }
@@ -320,6 +444,8 @@ public sealed class Refuges(
     {
         var table = world.Characters;
         if (!table.TryResolveNext(stay.Who, out int now) || now != slot || table.Cold(slot) is not { } cold) return false;
+
+        if (Deadly(stay.From)) return KeepAway(world, slot, stay, cold);
 
         var front = cold.OrderQueue.Front;
         bool walking = front is { IsMove: true };
@@ -377,7 +503,7 @@ public sealed class Refuges(
     void End(World world, int slot, Stay stay)
     {
         _stays.Remove(slot);
-        _again[slot] = (stay.Who, world.Tick + Again / 3);
+        _again[slot] = (stay.Who, world.Tick + Again / 3, false);
         if (!world.Characters.TryResolveNext(stay.Who, out int now) || world.Characters.Cold(now) is not { } cold) return;
 
         Slow(cold, stay);
@@ -460,13 +586,13 @@ public sealed class Refuges(
     Vector3? Fire(World world, int slot)
     {
         var at = world.Characters.Next[slot].Position;
-        return Nearest(world, slot, _fires?.Within(world, at, Reach).Where(f => world.Sight.PlaceAt(f + Vector3.UnitY) < 0), at);
+        return Nearest(world, slot, _fires?.Within(world, at, Reach).Where(f => world.Sight.PlaceAt(f + Vector3.UnitY) < 0 && Hazards.Safe(world, f)), at);
     }
 
     Vector3? Lamp(World world, int slot)
     {
         var at = world.Characters.Next[slot].Position;
-        return Nearest(world, slot, _fires?.Lamps(at, LampReach), at);
+        return Nearest(world, slot, _fires?.Lamps(at, LampReach).Where(l => Hazards.Safe(world, l)), at);
     }
 
     Vector3? Well(World world, int slot)
@@ -507,8 +633,8 @@ public sealed class Refuges(
     /// Whoever is getting out of the weather does not want to loiter elsewhere; everything else it may want comes as it is.
     /// </summary>
     public float Desire(World world, in GoalDesireAsk ask) =>
-        ask.Kind is GoalDesireKind.Goal or GoalDesireKind.HeldScore && ask.Type != TaskType.Idle && Drifts(ask.Type)
-        && _stays.TryGetValue(ask.Character.Slot, out var stay) && stay.Who == ask.Character ? 0 : ask.Desire;
+        ask.Kind is GoalDesireKind.Goal or GoalDesireKind.HeldScore && ask.Type != TaskType.Idle && (Drifts(ask.Type) || Works(ask.Type))
+        && _stays.TryGetValue(ask.Character.Slot, out var stay) && stay.Who == ask.Character && (Drifts(ask.Type) || Deadly(stay.From)) ? 0 : ask.Desire;
 
     public void Hash(ref StateHasher hasher)
     {
@@ -524,13 +650,15 @@ public sealed class Refuges(
             hasher.Add(stay.Ran);
             hasher.Add(stay.Cave?.Inside ?? default);
             hasher.Add(stay.Entered);
+            hasher.Add(stay.Origin);
         }
 
         hasher.Add(_again.Count);
-        foreach (var (who, tick) in _again.Values)
+        foreach (var (who, tick, stuck) in _again.Values)
         {
             hasher.Add(who);
             hasher.Add(tick);
+            hasher.Add(stuck);
         }
     }
 

@@ -43,7 +43,7 @@ public static class Rates
     /// </summary>
     public static float WaterUse(Exertion exertion, float heat, bool bleeding)
     {
-        float use = exertion switch { Exertion.Fighting => 2, Exertion.Running => 1.5f, _ => 1 };
+        float use = exertion switch { Exertion.Fighting or Exertion.Digging => 2, Exertion.Running => 1.5f, _ => 1 };
         if (heat > 0) use *= 1 + heat / Full;
         return bleeding ? use * 1.3f : use;
     }

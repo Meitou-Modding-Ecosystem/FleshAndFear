@@ -19,6 +19,11 @@ public enum Exertion : byte
     Running,
 
     /// <summary>
+    /// Swinging a pickaxe (<see cref="Needs.Digging"/>).
+    /// </summary>
+    Digging,
+
+    /// <summary>
     /// In combat.
     /// </summary>
     Fighting,

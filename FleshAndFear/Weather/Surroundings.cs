@@ -31,6 +31,14 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
     public float Dust { get; init; }
 
     /// <summary>
+    /// How near poison gas and flames are: 1 in them, 0 out of their way (<see cref="Hazards.At"/>).
+    /// </summary>
+    public float Gas { get; init; }
+
+    /// <inheritdoc cref="Gas"/>
+    public float Flames { get; init; }
+
+    /// <summary>
     /// How deep under the rock it is, 0 at a cave's entrance or not in one, to 1 (<see cref="Caves"/>).
     /// </summary>
     public float Deep { get; init; }
@@ -79,6 +87,8 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
         {
             AcidRain = weather?.Affect == WeatherAffecting.Acid,
             Dust = weather?.Affect == WeatherAffecting.DustStorm ? Math.Clamp(weather.Value.Strength, 0, 1) : 0,
+            Gas = roofed ? 0 : Hazards.At(world, at, WeatherAffecting.Gas),
+            Flames = roofed ? 0 : Hazards.At(world, at, WeatherAffecting.Burning),
             AcidWater = region?.AcidicWater > 0,
             Well = wells?.Near(world, at) == true,
             Cave = over is not null && Caves.Is(over),

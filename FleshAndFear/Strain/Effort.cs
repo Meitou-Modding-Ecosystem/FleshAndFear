@@ -192,6 +192,22 @@ public static class Exhaustion
     }
 
     /// <summary>
+    /// A machine labours (<see cref="Digging"/>) for <paramref name="seconds"/> out of danger: it heats slowly, and holds at <see cref="LabourStop"/>, so
+    /// work alone never shuts it down but leaves it little for a fight.
+    /// </summary>
+    public static void Labour(Effort effort, float seconds, float cooling)
+    {
+        effort.Still = effort.Over = 0;
+        effort.Move(effort.Left > LabourStop ? -MathF.Min(100 / (LabourLasts * cooling) * seconds, effort.Left - LabourStop)
+            : 100 / Cooling * cooling * seconds is var back && effort.Left + back < LabourStop ? back : 0);
+    }
+
+    /// <summary>
+    /// The seconds of labour that would heat a machine all the way, and what labour leaves it.
+    /// </summary>
+    public const float LabourLasts = 300, LabourStop = 30;
+
+    /// <summary>
     /// A blow given, or one kept off (<paramref name="kept"/>, half as dear), in seconds of running: the weight of the weapon against the strength behind
     /// it. A machine hardly heats by it.
     /// </summary>

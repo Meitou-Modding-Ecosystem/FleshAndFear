@@ -9,7 +9,7 @@ Every 15 ticks, after every other system, for each of the players' people (no ro
 
 | Need | Changes | Tiers |
 | --- | --- | --- |
-| Thirst | 100 to 0 in 60 game hours; running x1.5, fighting x2, bleeding x1.3, heat up to x2 | Thirsty at 25 and 10 |
+| Thirst | 100 to 0 in 60 game hours; running x1.5, fighting and digging x2, bleeding x1.3, heat up to x2 | Thirsty at 25 and 10 |
 | Temperature | goes to that of the surroundings by 40 % of the gap an hour, see [Temperature](#temperature); -95 freezing, 95 heatstroke | Cold at -40 and -75, Overheated at 40 and 75 |
 | Stress | see [Stress](#stress) | Tense at 40, Afraid at 70 and 90 |
 
@@ -55,7 +55,7 @@ What the surroundings pull a body to, on the scale of the need itself. The game 
 - **Under a roof** (a building, or another mod's shelter): 40 % of it, and no rain or wind.
 - **In a cave of Excavation:** the same at the entrance, down to 10 % from 250 units in: cool in the desert, mild in the snow.
 - **Rain** up to -15, **wind** up to -10 (twice that when soaked), **soaked** -40.
-- **Effort:** running +8, fighting +12. **Metal armour** in the heat up to +25; a **hat** by day takes 15 % off the heat.
+- **Effort:** running +8, fighting +12, digging +20. **Metal armour** in the heat up to +25; a **hat** by day takes 15 % off the heat.
 - **Clothes** covering the whole body halve the cold.
 - **A bed** halves the cold once more.
 - **A fire** within 40 units warms to 20 at most, less out to 100: campfires, cooking pits and the like, of towns, camps and bases. Not torches, and not
@@ -176,6 +176,20 @@ doing. Looked at every 4 seconds, 60 people at most; the setting is "Weather and
 - **On the road:** the leader of a patrol or caravan takes its people into a cave of Excavation within 1200 when acid or dust comes; without that mod they walk on.
 - **How:** the game's own walk order, and a filter on the game's goals that keeps loitering, patrols of the town and journeys at 0 meanwhile.
 
+### Gas and flames
+
+`Weather/Hazards.cs` finds the game's own local effects that harm whoever stands outside in them: drifting poison gas, burning beams and whirlwinds.
+
+- **People run** out of them, 250 units past the edge: everyone on their feet but fighters, traders at a trade, animals and slaves, also from work and guard duty. Looked at
+  every half second. The idle leave when it comes within 150. They go back once their place is clear, after 10 seconds at least and 5 minutes at most.
+- **Not minded** by races it does nothing to and whoever wears full protection.
+- **The player's people** stay where they are ordered and say so, every 20 seconds.
+- **Refuges:** nobody goes to a fire or lamp that lies in either.
+- **A fire lit in gas** (`Weather/Flashes.cs`) sets it off: within 200 units outside, fading with distance, it costs each part up to 25 flesh (the game's own burn, with its
+  protection), adds up to 40 stress and 30 heat, and heats a robot by up to 50. Whoever lights it warns first. Only a campfire people light: torches, lamps and fires
+  already burning do nothing, or whole regions would burn with no one there. Without "Life in the cold" fires burn when placed, and nothing goes up.
+- **Drawn** with the game's `kenshi_explosion1`, through the published view, so joined players see it too.
+
 ## Witnesses
 
 NPCs act on what they see a player's person do, and remember it (`Mind/Witnesses.cs`). Only walks and words: who fights and what guards do stays the game's.
@@ -253,7 +267,9 @@ The ids of the status effects (`fleshandfear.<effect>`) stay as they are, as oth
 after the squad, stress wears off half as fast (`Mind/WastelandLink.cs`). It does not say which clan is hunted, so with several clans in a game this is off.
 
 **[Excavation](https://github.com/Meitou-Modding-Ecosystem/kenshi-excavation)** (optional, `Weather/Caves.cs`): its caves shelter, even out heat and cold, and are dark; NPCs shelter in its
-towns and in caves nobody holds (`ExcavationApi.Caves`). Neither mod needs the other.
+towns and in caves nobody holds (`ExcavationApi.Caves`). Whoever swings the pickaxe there
+works hard (`Needs/Digging.cs`): water x2 and +20 of heat; a robot heats instead, down to 30 % left and never to a shutdown (about 3.5 minutes at a mild place). It is told
+by the hunger that mod adds, so with its "Hunger while digging" at 1 digging counts as standing. Neither mod needs the other.
 
 ## Saves and multiplayer
 

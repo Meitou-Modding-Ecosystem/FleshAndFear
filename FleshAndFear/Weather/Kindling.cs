@@ -9,9 +9,10 @@ namespace FleshAndFear.Weather;
 /// <summary>
 /// Lighting a fire (docs/flesh-and-fear.md "Life in the cold"). The game's campfire burns the moment it is placed; here whoever places it lights it
 /// first, as the building work of any other site. Out in rain and wind they undo the work of whoever does not know how. A fire that burns stays the
-/// game's own.
+/// game's own. <paramref name="lit"/> hears where one caught, and tells whether gas went up with it (<see cref="Flashes"/>).
 /// </summary>
-public sealed class Kindling(PeopleBook book, Voice voice, Func<BuildSite, bool> isFire, Func<World, int, Surroundings> feel)
+public sealed class Kindling(PeopleBook book, Voice voice, Func<BuildSite, bool> isFire, Func<World, int, Surroundings> feel,
+    Func<World, System.Numerics.Vector3, bool>? lit = null)
 {
     /// <summary>
     /// How far from the middle of a fire someone building it stands at most.
@@ -128,11 +129,12 @@ public sealed class Kindling(PeopleBook book, Voice voice, Func<BuildSite, bool>
         {
             if (site.Complete)
             {
-                if (!_fires.Remove(site.Id, out var lit)) continue;
+                if (!_fires.Remove(site.Id, out var kept)) continue;
 
                 // It burns: from here on it is the game's own again, built of nothing.
                 if (site.Materials is [{ Item: Tinder }]) (site.Materials, site.Target, site.Progress) = ([], 0, 0);
-                if (world.Characters.TryResolveNext(lit.By, out int by)) voice.Say(world, by, Voice.Topic.FireLit);
+                if (lit?.Invoke(world, site.Position) == true) continue;
+                if (world.Characters.TryResolveNext(kept.By, out int by)) voice.Say(world, by, Voice.Topic.FireLit);
                 continue;
             }
 
@@ -149,7 +151,9 @@ public sealed class Kindling(PeopleBook book, Voice voice, Func<BuildSite, bool>
                 float foul = FoulnessOf(feel(world, slot)), lasts = Lasts(foul, hands);
                 site.Progress = before.Progress + (site.Progress - before.Progress) * lasts;
                 if (foul >= Foul) who = world.Characters.IdOf(slot);
-                if (lasts == 0) voice.Say(world, slot, Voice.Topic.FireFails);
+                // Told before it catches: whoever goes on knows what comes.
+                if (Hazards.At(world, site.Position, Meitou.Data.World.WeatherAffecting.Gas) >= 1) voice.Say(world, slot, Voice.Topic.SmellsGas);
+                else if (lasts == 0) voice.Say(world, slot, Voice.Topic.FireFails);
             }
 
             _fires[site.Id] = (site.Progress, who);

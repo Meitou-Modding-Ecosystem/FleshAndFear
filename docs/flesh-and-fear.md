@@ -1,7 +1,7 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.1.1, stages 1 to 4: the base,
-stress and memory, temperature, water). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.2.0, stages 1 to 4: the base,
+stress and memory, temperature, water; and the first NPC behaviour). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
 
@@ -119,6 +119,29 @@ Each person remembers each kind it met: an animal by race, a person by faction. 
 
 A fall is blamed on whoever struck last, within a game hour; fainting of a need blames nobody.
 
+## Witnesses
+
+NPCs act on what they see a player's person do, and remember it (`Mind/Witnesses.cs`). Only walks and words: who fights and what guards do stays the game's.
+
+- **Deeds:** beating someone down, and killing, also when the victim bleeds to death within a game hour of the last blow. Not minded: an animal, someone
+  who struck first (the game's assault crime overrules that), an outlaw or enemy of the witness's faction.
+- **Who:** free NPCs who see it within 600 or hear it within 150 in the same building or outside. Not guards, soldiers, bandits, slavers, slaves, nor enemies of
+  the culprit. The 12 nearest act, a second later, and 3 speak; the others only remember. Whoever is drawn into the fight stops.
+- **Temper:** boldness and warmth, -100 to 100. From [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) when it is loaded, else fixed by lasting id
+  (`Mind/Temper.cs`). It is found by reflection and optional. People who have not spoken yet get their personality through its internal
+  `EnsureProfile`; if that changes, the mod's own temper is used.
+
+| Temper | A killing | A beating | Meeting again |
+| --- | --- | --- | --- |
+| Bold below -10 | runs 900 | backs off 250 | says so, steps away |
+| Bold above 25, warmth below 0 | follows the culprit for 25 seconds | stares | speaks up |
+| Warmth above 15 | goes to the body | goes to the body | speaks up |
+| Bold above 10 | stares | stares | speaks up |
+| Others | back off 250 | back off 250 | say so, step away |
+
+- **Memory:** a killing 5 days, a beating 2; the one beaten down remembers it 5. A meeting is within 150, in sight, once in 4 hours for each. At most 400
+  memories are kept. Traders never leave their place.
+
 ## Moods
 
 What days leave in a person, 0 to 100 each and any at once (`Mind/Moods.cs`). Each adds less the fuller it is. Icon from 20, one stack from 40, two from 75.
@@ -156,6 +179,7 @@ starts, so the mod ships no recording; only the teeth are made up. Each player's
 
 ## Saves and multiplayer
 
-Needs are saved by lasting id (system `fleshandfear-needs`, layout 7; 1 to 6 still load) and enter the state hash. A canteen's water is the item's
+Needs are saved by lasting id (system `fleshandfear-needs`, layout 7; 1 to 6 still load) and enter the state hash; what witnesses remember likewise
+(`fleshandfear-witnesses`, layout 1). A canteen's water is the item's
 charges; foul water and a barrel's rest are the mod's tag on the item. The world's owner runs the system. A joined player's game gets the icons through the
 snapshot extra `fleshandfear:needs`, and its orders reach the server as the commands `fleshandfear:amputate` and `fleshandfear:care`.

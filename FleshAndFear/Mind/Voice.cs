@@ -1,4 +1,5 @@
 using Meitou.Simulation;
+using Meitou.Simulation.Dialogue;
 
 namespace FleshAndFear.Mind;
 
@@ -28,22 +29,27 @@ public sealed class Voice
 
     static readonly string[] Soaked = ["I'm wet to the bone.", "Great. Soaked.", "These clothes will never dry."];
 
+    /// <summary>
+    /// Small talk: never said over another line of the same person, whichever mod's or the game's.
+    /// </summary>
+    static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration];
+
     readonly Dictionary<CharacterId, long> _last = [];
 
     /// <summary>
     /// Someone breaks and runs.
     /// </summary>
-    public void Panic(World world, CharacterId who) => Say(world, who, Panicking, "", always: true);
+    public void Panic(World world, CharacterId who) => Say(world, who, Panicking, "", always: true, small: false);
 
     /// <summary>
     /// Someone sees a kind it fears.
     /// </summary>
-    public void Dread(World world, CharacterId who, string kind) => Say(world, who, Dreading, kind, always: false);
+    public void Dread(World world, CharacterId who, string kind) => Say(world, who, Dreading, kind, always: false, small: true);
 
     /// <summary>
     /// Someone beat a fear.
     /// </summary>
-    public void Overcome(World world, CharacterId who, string kind) => Say(world, who, Overcoming, kind, always: true);
+    public void Overcome(World world, CharacterId who, string kind) => Say(world, who, Overcoming, kind, always: true, small: false);
 
     /// <summary>
     /// Someone's heat or wetness went past the point where it hurts.
@@ -53,7 +59,7 @@ public sealed class Voice
         string[]? lines = heat <= -75 && heatBefore > -75 ? Freezing : heat >= 75 && heatBefore < 75 ? Burning
             : heat <= -40 && heatBefore > -40 ? Chilling : heat >= 40 && heatBefore < 40 ? Heating
             : wet >= 60 && wetBefore < 60 ? Soaked : null;
-        if (lines is not null) Say(world, who, lines, "", always: false);
+        if (lines is not null) Say(world, who, lines, "", always: false, small: true);
     }
 
     /// <summary>
@@ -140,6 +146,11 @@ public sealed class Voice
         /// Comforting someone.
         /// </summary>
         Comforting,
+
+        /// <summary>
+        /// The captors' cup of water.
+        /// </summary>
+        Ration,
     }
 
     static readonly Dictionary<Topic, string[]> About = new()
@@ -161,6 +172,7 @@ public sealed class Voice
         [Topic.NotHot] = ["It's not hot enough to waste water on."],
         [Topic.NeedsWater] = ["I'd need some water for that."],
         [Topic.Comforting] = ["Breathe. I'm right here.", "Look at me. We get through this.", "You're not alone in this."],
+        [Topic.Ration] = ["One cup. That's all they give us.", "Warm and stale. Still water.", "They want me alive. Barely."],
         [Topic.Drunk] = ["Ahh. That's better.", "That burns. Good.", "To those who didn't make it."],
     };
 
@@ -168,14 +180,23 @@ public sealed class Voice
     /// The character in <paramref name="slot"/> says something about <paramref name="topic"/>.
     /// </summary>
     public void Say(World world, int slot, Topic topic) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead));
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic));
 
-    void Say(World world, CharacterId who, string[] lines, string kind, bool always)
+    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small)
     {
+        if (small && Busy(world, who)) return;
         if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return;
 
         _last[who] = world.Tick;
         int pick = (int)((ulong)(world.Tick + who.Slot) % (ulong)lines.Length);
         world.Bark(who, string.Format(System.Globalization.CultureInfo.InvariantCulture, lines[pick], kind));
     }
+
+    /// <summary>
+    /// Whether <paramref name="who"/> has a line over its head or is in a conversation. The snapshot has every line, <see cref="World.Bark"/>'s too, but
+    /// is a tick old: a line of this tick is only known when it is one of these.
+    /// </summary>
+    bool Busy(World world, CharacterId who) => _last.TryGetValue(who, out long last) && last == world.Tick
+        || world.Snapshot.Speech.Any(line => line.Speaker == who)
+        || world.SystemOf<DialogueSystem>() is { } talk && (talk.IsSpeaking(who) || talk.IsInConversation(who));
 }

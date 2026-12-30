@@ -1,6 +1,6 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.1.0, stages 1 to 4: the base,
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.1.1, stages 1 to 4: the base,
 stress and memory, temperature, water). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
@@ -35,6 +35,10 @@ the cold kills in 6 game hours, the heat in 3; time out of it wears those off tw
   fire, with no enemy near, makes it good.
 - **Rain** fills carried canteens by up to 20 an hour, not under a roof; acid rain does not.
 - **Companions** within 100 units give 25 to someone at 10 or less, also to someone who collapsed, unless they are that dry themselves.
+
+- **Captives** are given clean water by whoever holds them, as the game feeds them: at 12 a cup brings them to 24, about every 7 hours. They stay Thirsty but
+  do not die of it. This goes for slaves and for anyone caged or chained up, but not in a player's own cage. What they carry themselves they drink first.
+  Whoever is in a cage gets a companion's water from 25 already: the cage takes the click, so there is no Give water.
 
 - **Give water** (hold the right button on someone below 95): the first selected character walks over and gives what is missing, also to someone knocked out.
 

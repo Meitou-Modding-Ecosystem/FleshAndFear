@@ -30,6 +30,11 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
     public const string SystemName = "fleshandfear-needs";
 
     /// <summary>
+    /// The name of the system of NPCs who witness what the players' people do.
+    /// </summary>
+    public const string WitnessesName = "fleshandfear-witnesses";
+
+    /// <summary>
     /// Adds the canteen, the tea and the cloth, and puts them in the shops.
     /// </summary>
     public void EditData(ModDataContext context)
@@ -65,6 +70,7 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
         FrostLook.Add(context);
         context.AddFrame(new BodySounds(context, settings).Frame);
         context.AddSystem(SystemName, build => new NeedsSystem(settings, build.Data), SystemAnchor.End);
+        context.AddSystem(WitnessesName, build => new Witnesses(settings, build.Data?.Relations), SystemAnchor.End);
         context.AddSystem("fleshandfear-stock", build => new CanteenStock(build.Data), SystemAnchor.End);
     }
 }

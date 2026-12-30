@@ -59,6 +59,12 @@ public sealed class FleshAndFearSettings
     public bool Moods { get; set; } = true;
 
     /// <summary>
+    /// Whether NPCs react to and remember what the players' people do to others.
+    /// </summary>
+    [Setting("Witnesses", Hint = "People who see you beat down or kill someone react by their nature, and remember it for days.")]
+    public bool Witnesses { get; set; } = true;
+
+    /// <summary>
     /// How loud breathing and shivering are, in percent.
     /// </summary>
     [Setting("Breathing volume", Hint = "How loud afraid, overheated and freezing people breathe and shiver. 0 turns it off.", Min = 0, Max = 100, Step = 10)]

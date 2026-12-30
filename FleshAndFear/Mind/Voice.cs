@@ -32,7 +32,8 @@ public sealed class Voice
     /// <summary>
     /// Small talk: never said over another line of the same person, whichever mod's or the game's.
     /// </summary>
-    static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration];
+    static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration,
+        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold];
 
     readonly Dictionary<CharacterId, long> _last = [];
 
@@ -151,6 +152,39 @@ public sealed class Voice
         /// The captors' cup of water.
         /// </summary>
         Ration,
+
+        /// <summary>
+        /// An NPC saw a killing, in the order of <see cref="Witnesses.Act"/>.
+        /// </summary>
+        SawFlee,
+
+        /// <inheritdoc cref="SawFlee"/>
+        SawBack,
+
+        /// <inheritdoc cref="SawFlee"/>
+        SawFollow,
+
+        /// <inheritdoc cref="SawFlee"/>
+        SawMourn,
+
+        /// <inheritdoc cref="SawFlee"/>
+        SawStare,
+
+        /// <summary>
+        /// An NPC saw someone beaten down.
+        /// </summary>
+        SawBeating,
+
+        /// <summary>
+        /// A witness meets the culprit again.
+        /// </summary>
+        MeetAfraid,
+
+        /// <inheritdoc cref="MeetAfraid"/>
+        MeetGrieving,
+
+        /// <inheritdoc cref="MeetAfraid"/>
+        MeetBold,
     }
 
     static readonly Dictionary<Topic, string[]> About = new()
@@ -173,22 +207,32 @@ public sealed class Voice
         [Topic.NeedsWater] = ["I'd need some water for that."],
         [Topic.Comforting] = ["Breathe. I'm right here.", "Look at me. We get through this.", "You're not alone in this."],
         [Topic.Ration] = ["One cup. That's all they give us.", "Warm and stale. Still water.", "They want me alive. Barely."],
+        [Topic.SawFlee] = ["Don't look at me. Don't look at me.", "They killed them! They just killed them!", "I have to get out of here."],
+        [Topic.SawBack] = ["I saw nothing.", "I want no part of this.", "Easy. I'm leaving."],
+        [Topic.SawFollow] = ["You did that without blinking.", "I'll remember your face.", "Interesting."],
+        [Topic.SawMourn] = ["They had a name, you know.", "Oh no. No, no...", "Somebody has to close their eyes."],
+        [Topic.SawStare] = ["I saw that.", "Was that worth it?"],
+        [Topic.SawBeating] = ["Are they still breathing?", "That's enough, isn't it?", "Leave them be."],
+        [Topic.MeetAfraid] = ["It's them. Keep walking.", "Please. I didn't tell anyone.", "Not you again..."],
+        [Topic.MeetGrieving] = ["I still see it when I close my eyes.", "How do you sleep?"],
+        [Topic.MeetBold] = ["I know what you did.", "I'm watching you.", "Try that with me."],
         [Topic.Drunk] = ["Ahh. That's better.", "That burns. Good.", "To those who didn't make it."],
     };
 
     /// <summary>
-    /// The character in <paramref name="slot"/> says something about <paramref name="topic"/>.
+    /// The character in <paramref name="slot"/> says something about <paramref name="topic"/>; <paramref name="line"/> picks the line, so people
+    /// who speak at once say different ones.
     /// </summary>
-    public void Say(World world, int slot, Topic topic) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic));
+    public void Say(World world, int slot, Topic topic, int? line = null) =>
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic), line);
 
-    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small)
+    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null)
     {
         if (small && Busy(world, who)) return;
         if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return;
 
         _last[who] = world.Tick;
-        int pick = (int)((ulong)(world.Tick + who.Slot) % (ulong)lines.Length);
+        int pick = (int)((ulong)(world.Tick + (line ?? who.Slot)) % (ulong)lines.Length);
         world.Bark(who, string.Format(System.Globalization.CultureInfo.InvariantCulture, lines[pick], kind));
     }
 

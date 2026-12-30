@@ -40,6 +40,27 @@ public static class Feelings
     };
 
     /// <summary>
+    /// How a robot with this much heat runs.
+    /// </summary>
+    public static string Core(int heat) => heat switch
+    {
+        >= 100 => "about to shut down",
+        > 50 => "overheating, slower",
+        > 0 => "warm",
+        _ => "cool",
+    };
+
+    /// <summary>
+    /// Where a robot's heat goes, as a sentence of its own.
+    /// </summary>
+    public static string Core(Trend trend) => trend switch
+    {
+        Show.Trend.Warming => ". Rising",
+        Show.Trend.Cooling => ". Falling: rain, water and cold cool it faster",
+        _ => "",
+    };
+
+    /// <summary>
     /// What the cold left in someone, for the end of the temperature's tooltip: nothing for most people.
     /// </summary>
     public static string Cold(in NeedsReading reading) => reading.ColdStage switch

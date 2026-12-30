@@ -23,7 +23,7 @@ public class ShowTests
 
         Assert.Equal(new NeedsReading(22, -55, 74, Trend: Trend.Warming), NeedsView.Of(snapshot, mine));
         Assert.Null(NeedsView.Of(snapshot, other));
-        Assert.Null(NeedsView.Of(snapshot, robot));
+        Assert.Equal(NeedsReading.OfMachine(null), NeedsView.Of(snapshot, robot));
         Assert.Null(NeedsView.Of(null, mine));
     }
 
@@ -105,7 +105,8 @@ public class ShowTests
         string? root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "FleshAndFear.slnx"))) root = Path.GetDirectoryName(root);
         var files = Gauge.Of(new NeedsReading(1, 1, 1, Moods: new(50))).SelectMany(g =>
-            Enumerable.Range(0, Gauge.Steps + 1).Select(n => (g with { Level = n / (float)Gauge.Steps }).Filled).Append(g.Picture));
+            Enumerable.Range(0, Gauge.Steps + 1).Select(n => (g with { Level = n / (float)Gauge.Steps }).Filled).Append(g.Picture))
+            .Concat(new[] { Trend.Warming, Trend.Cooling }.Select(t => new Gauge("", "", 0, default, "") { Arrow = t }.Pointer!.Value.Picture));
 
         Assert.All(files, f => Assert.True(File.Exists(Path.Combine(root!, "FleshAndFear", f)), f));
     }

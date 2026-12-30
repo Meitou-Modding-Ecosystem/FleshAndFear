@@ -99,6 +99,7 @@ public sealed class GaugeRow(string folder) : IUiExtension
             var icon = new UiNode(gauge.Id) { Placement = new UiPlacement(side, side, Left: 6 + row.Children.Count * step, Bottom: 3), Pickable = false };
             icon.Children.Add(Picture("shape", gauge.Picture, Gauge.Empty));
             icon.Children.Add(Picture("fill", gauge.Filled, gauge.Colour, gauge.Tooltip));
+            if (gauge.Pointer is { } pointer) icon.Children.Add(Picture("arrow", pointer.Picture, pointer.Colour));
             row.Children.Add(icon);
         }
 
@@ -139,6 +140,7 @@ public sealed class GaugeRow(string folder) : IUiExtension
             var all = new UiRect(x, dock.Y, side, side);
             canvas.Image(gauge.Picture, all, Gauge.Empty);
             canvas.Image(gauge.Filled, all, gauge.Colour);
+            if (gauge.Pointer is { } pointer) canvas.Image(pointer.Picture, all, pointer.Colour);
             canvas.Tooltip(all, gauge.Tooltip);
             x += side * (1 + DockGap / DockSide);
         }

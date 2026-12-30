@@ -2,6 +2,7 @@ using FleshAndFear.Animations;
 using FleshAndFear.Effects;
 using FleshAndFear.Mind;
 using FleshAndFear.Show;
+using FleshAndFear.Strain;
 using FleshAndFear.Water;
 using FleshAndFear.Weather;
 using Meitou.Data.Gameplay;
@@ -125,9 +126,17 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     {
         var readings = new Dictionary<CharacterId, NeedsReading>();
         var table = world.Characters;
+        var strain = world.SystemOf<StrainSystem>();
         for (int slot = 0; slot < table.Next.Length; slot++)
         {
-            if (!table.Next[slot].Alive || table.Cold(slot) is not { Medical.Dead: false } cold || !HasNeeds(cold)) continue;
+            if (!table.Next[slot].Alive || table.Cold(slot) is not { Medical.Dead: false } cold) continue;
+            if (_settings.Breath && cold is { IsPlayer: true, Race.IsRobot: true })
+            {
+                readings[table.IdOf(slot)] = NeedsReading.OfMachine(strain?.Find(cold.LastingId));
+                continue;
+            }
+
+            if (!HasNeeds(cold)) continue;
             if (Book.Find(cold.LastingId) is { } person) readings[table.IdOf(slot)] = NeedsReading.Of(person, _settings, cold.Inventory);
         }
 
@@ -405,10 +414,10 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// <summary>
     /// Knocks the character out where it stands.
     /// </summary>
-    static void Faint(CharacterTable table, int slot, MedicalState medical)
+    internal static void Faint(CharacterTable table, int slot, MedicalState medical, float seconds = FaintSeconds)
     {
         var knocks = new List<MedicalEvent>();
-        medical.KnockOut(FaintSeconds, knocks);
+        medical.KnockOut(seconds, knocks);
         if (knocks.Count == 0) return;
 
         TaskStart.Stand(table, slot);

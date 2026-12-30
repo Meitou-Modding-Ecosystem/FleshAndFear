@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.0",
+    "lines": [
+      "Danger costs breath: whoever flees, chases or fights slows down bit by bit, friend and foe alike. Outlast a pursuer and you get away. Travel in peace costs nothing.",
+      "Athletics makes the breath last. Thirst, cold, heat, wounds, a heavy pack and heavy weapons shorten it, and so does tiredness with KenZzz installed.",
+      "Fear carries people faster for the first moments, and asks for it back.",
+      "Robots do not tire, they overheat: they last longer but cool slowly, worst in the desert, best in rain and water. One that runs on too hot shuts down for a while.",
+      "Your robots get a heat icon, with an arrow that shows whether it rises or falls.",
+      "Shek leap off fast and tire sooner, Hivers last longer, Scorchlanders mind the heat less. Turn all of this off with Breath in the settings."
+    ]
+  },
+  {
     "version": "0.4.0",
     "lines": [
       "People learn from the cold they live through: they feel it less, and after weeks of it can light a fire in a storm.",

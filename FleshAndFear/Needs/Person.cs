@@ -130,6 +130,11 @@ public sealed class Person
     public float[] Moods { get; } = new float[Mind.Moods.Count];
 
     /// <summary>
+    /// How out of breath it is, 0 to 100, for the ears only: kept, saved and hashed by <see cref="Strain.StrainSystem"/>.
+    /// </summary>
+    public float Winded { get; set; }
+
+    /// <summary>
     /// The days of cold it lived and learned from (<see cref="Weather.ColdLife"/>), the most it ever had, and how much of a day it can still learn now.
     /// </summary>
     public float ColdDays { get; set; }

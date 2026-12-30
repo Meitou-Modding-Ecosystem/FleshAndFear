@@ -99,6 +99,15 @@ public static class NeedEffects
         ColdFear = Bad("cold-fear", "Fears the cold", "Stress rises in the cold and the hands shake. Getting through it well, with friends near, ends it.", 1, []);
 
     /// <summary>
+    /// Out of breath in danger (<see cref="Strain.Exhaustion"/>), a stack from half of it on; what a machine has instead; and the first sprint.
+    /// </summary>
+    public static readonly StatusEffect Winded = Bad("winded", "Out of breath", "Slower and weaker with every step and blow. A few moments of rest bring the breath back.", Strain.Exhaustion.Tiers,
+        [Body(BodyNumber.RunSpeed, -0.1f), Body(BodyNumber.SwimSpeed, -0.1f), Stat(StatsEnumerated.MeleeAttack, -0.04f), Stat(StatsEnumerated.MeleeDefence, -0.04f), Stat(StatsEnumerated.Dodge, -0.04f)]),
+        Overheating = Bad("overheating", "Overheating", "Joints slow and aim drifts. Cools slowly, faster in rain, water and cold. Running on will shut it down.", Strain.Exhaustion.Tiers,
+            [Body(BodyNumber.RunSpeed, -0.1f), Stat(StatsEnumerated.MeleeAttack, -0.06f), Stat(StatsEnumerated.Dexterity, -0.06f), Stat(StatsEnumerated.Perception, -0.06f)]),
+        Rush = Bad("rush", "Adrenaline", "The first moments cost no breath. Fear asks for it back.", 1, [Body(BodyNumber.RunSpeed, 0.1f)]) with { Tone = StatusEffectTone.Good };
+
+    /// <summary>
     /// Tea inside, and a wet cloth around the neck.
     /// </summary>
     public static readonly StatusEffect Warmed = Good("warmed", "Hot tea", "Warm inside: the cold bites less."),
@@ -118,7 +127,7 @@ public static class NeedEffects
     /// <summary>
     /// Every effect the mod registers.
     /// </summary>
-    public static IReadOnlyList<StatusEffect> All { get; } = [Thirsty, Cold, Hot, Wet, Sick, Drunk, FrozenLimb, .. DeadLimbs, Poisoned, Tense, Afraid, Panicking, ColdWorn, ColdFear, Warmed, Cooled, .. Moods];
+    public static IReadOnlyList<StatusEffect> All { get; } = [Thirsty, Cold, Hot, Wet, Sick, Drunk, FrozenLimb, .. DeadLimbs, Poisoned, Tense, Afraid, Panicking, ColdWorn, ColdFear, Winded, Overheating, Rush, Warmed, Cooled, .. Moods];
 
     /// <summary>
     /// Puts on the effects the person's needs call for and takes off the others.
@@ -147,7 +156,7 @@ public static class NeedEffects
     /// <summary>
     /// Sets one effect to <paramref name="stacks"/>, touching it only when the stacks change or it is about to run out.
     /// </summary>
-    static void Tier(World world, CharacterId who, StatusEffect effect, int stacks)
+    internal static void Tier(World world, CharacterId who, StatusEffect effect, int stacks)
     {
         var on = effect.On(world, who);
         if (on is null && stacks == 0) return;

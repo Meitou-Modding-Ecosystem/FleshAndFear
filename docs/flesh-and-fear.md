@@ -1,7 +1,7 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.4.0, stages 1 to 4: the base,
-stress and memory, temperature, water; the first NPC behaviour, and life in the cold). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.5.0, stages 1 to 4: the base,
+stress and memory, temperature, water; the first NPC behaviour, life in the cold, and breath). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
 
@@ -99,6 +99,24 @@ What the cold leaves in each person (`Weather/ColdLife.cs`). Its own setting; ne
   work, and any other open fire burns when built. In rain and wind only a part of the work lasts, for the best hands at it: in a storm none of a
   newcomer's, 80 % after 30 days. Under a roof the weather does nothing. Fires of towns and those already burning are never touched. A campfire
   not yet lit is unfinished in the save: without the mod, take it down and place another.
+
+## Breath
+
+What hard effort in danger costs (`Strain/`), for everyone in the world by the same rules. Its own setting. A run without danger costs nothing.
+
+- **Danger:** in combat, fleeing, in panic, or hunted by a fighter within 1000 that runs (200 when it does not); it lasts 5 seconds longer.
+- **Breath:** a run for one's life lasts 20 seconds, 0.4 more a point of athletics. A blow costs 0.4 seconds of it and 0.06 a kilo of weapon, less for the
+  strong; keeping one off costs half. 3 seconds after the last effort it comes back: all of it in 30 seconds standing, 60 walking, 120 running in peace.
+- **Shorter:** thirsty x0.8, dehydrated x0.6; cold x0.85, x0.7; hot x0.8, x0.6; sick x0.8; blood lost down to x0.5; overburdened down to x0.5; with KenZzz
+  under 40 stamina down to x0.6 (`KenZzzApi.Stamina`, by reflection).
+- **From half of it on**, a stack of Out of breath each tenth: -10 % run and swim speed and -4 % melee skills. It is heard (Sound), and said.
+- **Fear:** from 70 stress, in panic, or an NPC in flight: the first 6 seconds are free and 10 % faster (Adrenaline), the next 20 cost half as much again.
+- **Races:** Shek x0.8, blows x0.7, first 4 seconds free. Hivers x1.3, blows x1.2. Scorchlanders lose half as much to heat. Animals by their size, x0.7 to x1.5.
+- **Robots** heat instead: too hot after 75 seconds in a mild place, 38 in a desert's noon, 150 in cold and rain, and 180 seconds to cool, by the same measure, a third of it in
+  water. Overheating: -10 % run speed, -6 % melee attack, dexterity and perception a stack. After 10 seconds of running at the most it shuts down for 8
+  seconds, not on Light, and gets up without playing dead. Their gauge is the thermometer with an arrow up or down.
+- **Why an effect:** the engine's speed caps end where combat begins; a run speed term does not, so it slows a hunter. A new speed reaches the legs only
+  now and then, so `StrainSystem` calls `TopSpeedDelay.PeriodicTurn` two ticks after a change.
 
 ## Stress
 
@@ -216,6 +234,7 @@ after the squad, stress wears off half as fast (`Mind/WastelandLink.cs`). It doe
 ## Saves and multiplayer
 
 Needs are saved by lasting id (system `fleshandfear-needs`, layout 8; 1 to 7 still load) and enter the state hash; what witnesses remember likewise
-(`fleshandfear-witnesses`, layout 1). A canteen's water is the item's
+(`fleshandfear-witnesses`, layout 1), and what everyone has left of its breath
+(`fleshandfear-breath`, layout 1). A canteen's water is the item's
 charges; foul water and a barrel's rest are the mod's tag on the item. The world's owner runs the system. A joined player's game gets the icons through the
 snapshot extra `fleshandfear:needs`, and its orders reach the server as the commands `fleshandfear:amputate` and `fleshandfear:care`.

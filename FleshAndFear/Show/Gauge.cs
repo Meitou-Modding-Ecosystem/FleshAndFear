@@ -11,6 +11,21 @@ namespace FleshAndFear.Show;
 public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colour, string Tooltip)
 {
     /// <summary>
+    /// Where a robot's heat goes, as a small arrow over the icon.
+    /// </summary>
+    public Trend Arrow { get; init; }
+
+    /// <summary>
+    /// The arrow's picture and colour; null when it goes nowhere.
+    /// </summary>
+    public (string Picture, Vector4 Colour)? Pointer => Arrow switch
+    {
+        Trend.Warming => (Folder + "/ff_icon_up.png", Hot),
+        Trend.Cooling => (Folder + "/ff_icon_down.png", Cold),
+        _ => null,
+    };
+
+    /// <summary>
     /// The folder of the pictures, below the mod's. The group's packager ships items/ whole.
     /// </summary>
     public const string Folder = "items/ui";
@@ -55,7 +70,12 @@ public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colou
                 + (reading.Canteen is { } canteen ? $". Canteen: {canteen}{(reading.Foul ? ", foul" : "")}" : ""));
         }
 
-        if (reading.Heat is { } heat)
+        if (reading is { Machine: true, Heat: { } core })
+        {
+            yield return new Gauge("heat", Folder + "/ff_icon_heat.png", Between(0.2f, 0.93f, core / 100f), Vector4.Lerp(Mild, Hot, core / 100f),
+                $"Core heat {Number(core)} of 100: {Feelings.Core(core)}{Feelings.Core(reading.Trend)}") { Arrow = reading.Trend };
+        }
+        else if (reading.Heat is { } heat)
         {
             yield return new Gauge("heat", Folder + "/ff_icon_heat.png", Between(0.2f, 0.93f, (heat + 100) / 200f),
                 Vector4.Lerp(Mild, heat < 0 ? Cold : Hot, Math.Clamp(MathF.Abs(heat) / 60f, 0, 1)),

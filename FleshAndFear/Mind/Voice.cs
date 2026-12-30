@@ -39,7 +39,7 @@ public sealed class Voice
     /// Small talk: never said over another line of the same person, whichever mod's or the game's.
     /// </summary>
     static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration,
-        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold, Topic.ColdUsed];
+        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold, Topic.ColdUsed, Topic.LosingThem];
 
     readonly Dictionary<CharacterId, long> _last = [];
 
@@ -103,6 +103,20 @@ public sealed class Voice
         /// A frozen limb is dead.
         /// </summary>
         LimbDead,
+
+        /// <summary>
+        /// Out of breath, running or fighting; the same of a hunter; a machine getting hot, and shutting down.
+        /// </summary>
+        Winded,
+
+        /// <inheritdoc cref="Winded"/>
+        LosingThem,
+
+        /// <inheritdoc cref="Winded"/>
+        Overheating,
+
+        /// <inheritdoc cref="Winded"/>
+        ShutDown,
 
         /// <summary>
         /// Many dead lie around.
@@ -254,6 +268,10 @@ public sealed class Voice
         [Topic.ColdOvercome] = ["I'm cold. That's all. Just cold.", "It didn't take me. It won't."],
         [Topic.FireFails] = ["The wind keeps killing it.", "It won't catch. Everything's wet."],
         [Topic.FireLit] = ["There. Back to the wind, small sticks first.", "It holds. Come closer, all of you."],
+        [Topic.Winded] = ["Can't... catch... my breath...", "My legs... won't...", "Just... a moment..."],
+        [Topic.LosingThem] = ["Get back... here...", "They're... too fast...", "I can't... keep this up..."],
+        [Topic.Overheating] = ["Heat warning. Reducing speed.", "Core temperature rising.", "My joints are burning."],
+        [Topic.ShutDown] = ["Thermal limit. Shutting do-", "Too hot. I have to st-"],
         [Topic.Drunk] = ["Ahh. That's better.", "That burns. Good.", "To those who didn't make it."],
     };
 
@@ -262,7 +280,7 @@ public sealed class Voice
     /// who speak at once say different ones.
     /// </summary>
     public void Say(World world, int slot, Topic topic, int? line = null) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails), small: Small.Contains(topic), line);
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails or Topic.Winded or Topic.LosingThem or Topic.Overheating), small: Small.Contains(topic), line);
 
     void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null)
     {

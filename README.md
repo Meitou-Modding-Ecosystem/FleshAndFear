@@ -42,6 +42,7 @@ A survival mod for Kenshi where body and mind weigh the same. The world can kill
 | Panic takes over | "Breathe. I'm right here." |
 
 Small icons fill with colour as people change, and the pointer over one explains it. You can also hear people breathe harder and shiver.
+They say what they fear and feel, a few at a time in a crowd; a setting turns that off.
 
 ![The icons above the squad](docs/images/icons.jpg)
 

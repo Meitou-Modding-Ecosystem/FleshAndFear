@@ -133,7 +133,7 @@ public sealed class Refuges(
     /// </summary>
     const float Beside = 45;
 
-    readonly Voice _voice = new();
+    readonly Voice _voice = new(settings);
 
     readonly Fires? _fires = data is null ? null : new Fires(data);
 

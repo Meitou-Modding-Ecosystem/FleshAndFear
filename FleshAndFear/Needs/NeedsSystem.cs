@@ -38,7 +38,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
     readonly Panic _panic;
 
-    readonly Voice _voice = new();
+    readonly Voice _voice;
 
     readonly Thirst _thirst;
 
@@ -69,6 +69,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         var wells = data is null ? null : new Wells(data);
         _feel = feel ?? ((world, slot) => Surroundings.Look(world, slot, data, fires, wells));
         _look = look ?? ((world, slot) => Danger.Look(world, slot, relations));
+        _voice = new Voice(settings);
         _nerves = new Nerves(settings, Book, relations);
         _panic = new Panic(Book);
         _thirst = new Thirst(settings, Book, _voice);

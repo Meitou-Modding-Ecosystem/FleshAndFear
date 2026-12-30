@@ -39,7 +39,7 @@ public sealed class StrainSystem(FleshAndFearSettings settings, PopulationData? 
 
     const int Version = 1;
 
-    readonly Voice _voice = new();
+    readonly Voice _voice = new(settings);
 
     readonly Func<World, int, Surroundings> _feel = feel ?? ((world, slot) => Surroundings.Look(world, slot, data, null));
 

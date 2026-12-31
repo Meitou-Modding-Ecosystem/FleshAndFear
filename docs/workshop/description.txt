@@ -31,11 +31,11 @@ Small icons fill with colour as people change, and the pointer over one explains
 [/list]
 
 [h2]Better together[/h2]
-No other mod is needed. These work with it when installed:
+No other mod is needed, but we recommend these three:
 [list]
-[*][b]Recommended:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url]. Personalities decide how people react, and companions remember who ran and who stood.
-[*][b]Recommended:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189]The Wasteland Remembers[/url]. Rivals are feared by name, and a companion with a fighter's title gives heart to the others.
-[*][b]Optional:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142]Excavation[/url]. Caves shelter from the weather, and digging is hard work.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142]Excavation[/url], by the same author. Caves shelter you and the townspeople from cold, heat and storms, but they are dark, and digging is hard work.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url]. Personalities decide how people react, and companions remember who ran and who stood.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189]The Wasteland Remembers[/url]. Rivals are feared by name, and a companion with a fighter's title gives heart to the others.
 [/list]
 
 [h2]Good to know[/h2]

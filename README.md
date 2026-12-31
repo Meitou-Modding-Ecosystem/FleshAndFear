@@ -57,13 +57,13 @@ It works in single player and on a server with several players.
 
 ## Better together
 
-Flesh and Fear needs no other mod. It notices these when they are installed, and we recommend the first two:
+Flesh and Fear needs no other mod. It works with these when they are installed, and we recommend all three:
 
-| | Mod | What it adds here |
-| --- | --- | --- |
-| **Recommended** | [Living Voices](https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507) | Personalities decide how people react to what they see. Companions remember who ran and who stood. |
-| **Recommended** | [The Wasteland Remembers](https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189) | Rivals are feared by name, and a companion with a fighter's title gives heart to the others. While someone hunts your squad, it is harder to calm down. |
-| Optional | [Excavation](https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142) | Caves shelter from the weather, and digging is hard work. |
+| Mod | What it adds here |
+| --- | --- |
+| [Excavation](https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142), by the same author | Caves shelter you and the townspeople from cold, heat and storms, but they are dark, and digging is hard work. |
+| [Living Voices](https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507) | Personalities decide how people react to what they see. Companions remember who ran and who stood. |
+| [The Wasteland Remembers](https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189) | Rivals are feared by name, and a companion with a fighter's title gives heart to the others. While someone hunts your squad, it is harder to calm down. |
 
 ## Difficulty
 

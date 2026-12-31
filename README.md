@@ -33,7 +33,7 @@ A survival mod for Kenshi where body and mind weigh the same. The world can kill
 - **Gas burns.** Light a campfire in poison gas and it goes up in a flash that burns everybody near, friend and foe.
 - **Life in the cold.** People get used to the cold they live through and learn to light a fire in a storm. Too much of it, without rest, leaves a fear that friends help end.
 - **Witnesses.** NPCs who see you beat down or kill someone run, back off, follow you or go to the body, each by their nature, and remember it for days.
-  With [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) installed, its personalities decide who does what.
+  With [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) installed, its personalities decide who does what, and companions think less of whoever runs and leaves one of them lying.
 - **Care.** Comfort a companion who is breaking down, or hold water to the mouth of one who has collapsed.
 
 | | |

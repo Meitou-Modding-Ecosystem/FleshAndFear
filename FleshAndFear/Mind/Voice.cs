@@ -18,6 +18,8 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
 
     static readonly string[] Dreading = ["Not the {0} again...", "{0}. I remember what they did.", "Keep the {0} away from me."];
 
+    static readonly string[] Steadied = ["{0}'s with us. Breathe.", "Stay close to {0} and we live.", "They don't know who they're facing. {0} is here."];
+
     static readonly string[] Overcoming = ["That's the last time I fear the {0}.", "So the {0} can bleed.", "I'm not afraid of you anymore."];
 
     /// <summary>
@@ -46,7 +48,7 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// <summary>
     /// What a person says when the player asks something of it, or needs the player: heard in any crowd.
     /// </summary>
-    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead, Topic.ArmFrozen, Topic.LegFrozen,
+    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead, Topic.LeftBehind, Topic.ArmFrozen, Topic.LegFrozen,
         Topic.SmellsGas, Topic.FireFails];
 
     /// <summary>
@@ -63,6 +65,22 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// Someone sees a kind it fears.
     /// </summary>
     public void Dread(World world, CharacterId who, string kind, bool one = false) => Say(world, who, one ? DreadingOne : Dreading, kind, always: false, small: true);
+
+    /// <summary>
+    /// How long someone does not name again who steadies it: about six game hours.
+    /// </summary>
+    const long SteadyAgain = 20000;
+
+    readonly Dictionary<CharacterId, long> _steadied = [];
+
+    /// <summary>
+    /// Someone in danger takes heart from <paramref name="name"/> beside it.
+    /// </summary>
+    public void Steady(World world, CharacterId who, string name)
+    {
+        if (_steadied.TryGetValue(who, out long last) && world.Tick - last < SteadyAgain || Busy(world, who)) return;
+        if (Say(world, who, Steadied, name, always: false, small: true)) _steadied[who] = world.Tick;
+    }
 
     /// <summary>
     /// Someone beat a fear.
@@ -143,6 +161,11 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         /// Many dead lie around.
         /// </summary>
         ManyDead,
+
+        /// <summary>
+        /// Someone ran in panic and left a companion lying.
+        /// </summary>
+        LeftBehind,
 
         /// <summary>
         /// A bottle emptied.
@@ -302,6 +325,7 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         [Topic.LegFrozen] = ["My leg's gone numb. I can't walk on it.", "I can't feel my foot. Get me to a fire."],
         [Topic.LimbSaved] = ["It burns... good. It's still alive.", "I can move it again."],
         [Topic.LimbDead] = ["It never woke up. I can't feel a thing.", "It's dead. Somebody has to take it off."],
+        [Topic.LeftBehind] = ["They ran. They just left them lying there.", "Come back! You can't leave them like that!", "So that's who you are when it counts."],
         [Topic.ManyDead] = ["So many dead...", "What happened here?", "Let's not stay among them."],
         [Topic.Confident] = ["Let them come.", "We're getting good at this."],
         [Topic.Anxious] = ["I keep looking over my shoulder.", "I can't sleep. Something's coming."],
@@ -356,23 +380,35 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails or Topic.SmellsGas or Topic.Winded or Topic.LosingThem or Topic.Overheating), small: Small.Contains(topic), line,
             answer: Answers.Contains(topic));
 
-    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)
+    /// <summary>
+    /// The first of <paramref name="slots"/> with no line over its head says something about <paramref name="topic"/>; the first of all when each has one.
+    /// </summary>
+    public void SayOne(World world, IReadOnlyList<int> slots, Topic topic)
     {
-        if (settings is { SpokenLines: false }) return;
-        if (small && Busy(world, who)) return;
-        if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return;
-        if (!always && !answer && _passes.TryGetValue(who, out long until) && world.Tick < until) return;
+        if (slots.Count > 0) Say(world, slots.Cast<int?>().FirstOrDefault(slot => !Busy(world, world.Characters.IdOf(slot!.Value))) ?? slots[0], topic);
+    }
+
+    /// <summary>
+    /// Whether the line was said.
+    /// </summary>
+    bool Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)
+    {
+        if (settings is { SpokenLines: false }) return false;
+        if (small && Busy(world, who)) return false;
+        if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return false;
+        if (!always && !answer && _passes.TryGetValue(who, out long until) && world.Tick < until) return false;
 
         if (!Crowd.Of(world).Hears(world, who.Slot, lines, answer ? Crowd.Weight.Answer : small || !always ? Crowd.Weight.Small : Crowd.Weight.Urgent))
         {
             // Lets the moment pass instead of waiting for room, and not all until the same tick, or the same few would speak each time.
             if (!always) _passes[who] = world.Tick + Quiet + (who.Slot * 397L + world.Tick) % Quiet;
-            return;
+            return false;
         }
 
         _last[who] = world.Tick;
         int pick = (int)((ulong)(world.Tick + (line ?? who.Slot)) % (ulong)lines.Length);
         world.Bark(who, string.Format(System.Globalization.CultureInfo.InvariantCulture, lines[pick], kind));
+        return true;
     }
 
     /// <summary>

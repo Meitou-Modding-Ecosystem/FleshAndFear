@@ -76,6 +76,11 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
     const float WitnessRange = 600;
 
     /// <summary>
+    /// What is left of the fright of enemies beside a companion known as a fighter.
+    /// </summary>
+    public const float SteadiedShare = 0.7f;
+
+    /// <summary>
     /// Raises stress over an update of <paramref name="seconds"/>, and remembers kinds never met; the kind it now fears near it, or null.
     /// </summary>
     public Memory? Feel(Person person, Danger danger, float seconds, float hours, bool fighting)
@@ -83,22 +88,22 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
         person.BlowHours += hours;
         if (person.BlowHours > BlameHours) person.LastFoe = null;
 
-        float dark = danger.Dark ? InTheDark : 1;
+        float dark = danger.Dark ? InTheDark : 1, foes = danger.Steadying is null ? dark : dark * SteadiedShare;
         Memory? feared = null;
         foreach (var kind in danger.Kinds)
         {
             if (!person.Memories.TryGetValue(kind.Key, out var memory))
             {
                 memory = person.Remember(kind);
-                Raise(person, Stranger * dark);
+                Raise(person, Stranger * foes);
             }
 
             if (memory.Feared) feared ??= memory;
         }
 
-        if (feared is not null) Raise(person, FearedNear * seconds * dark, FearedStop);
-        if (danger.Enemies > 2 * (danger.Friends + 1)) Raise(person, Outnumbered * seconds * dark, OutnumberedStop);
-        if (danger.Hunted && !fighting) Raise(person, Chased * seconds * dark, ChasedStop);
+        if (feared is not null) Raise(person, FearedNear * seconds * foes, FearedStop);
+        if (danger.Enemies > 2 * (danger.Friends + 1)) Raise(person, Outnumbered * seconds * foes, OutnumberedStop);
+        if (danger.Hunted && !fighting) Raise(person, Chased * seconds * foes, ChasedStop);
         if (person.Water <= 10 || MathF.Abs(person.Heat) >= 75) Raise(person, Suffering * hours, SufferingStop);
         if (person.AmongDead) Raise(person, AmongDead * seconds * dark, AmongDeadStop);
         if (person.ColdFear > 0 && person.Heat <= Weather.ColdLife.TeachesAt)

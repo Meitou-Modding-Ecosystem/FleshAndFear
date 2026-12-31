@@ -146,4 +146,19 @@ public sealed class CrowdTests
         world.RunTick();
         return world.Snapshot.Speech.Count;
     }
+
+    [Fact]
+    public void Two_people_near_each_other_do_not_say_the_same_words()
+    {
+        var (world, _, people) = Camp();
+        string[] lines = ["one", "two"];
+        string Said(int who) => Crowd.Of(world).Fresh(world, people[who].Slot, lines, 0);
+        Assert.Equal(["one", "two"], [Said(0), Said(1)]);
+        // Nothing new left to say, and somebody far away who heard none of it.
+        Assert.Equal("one", Said(2));
+        world.Characters.Next[people[3].Slot].Position = new Vector3(5000, 0, 0);
+        Assert.Equal("one", Said(3));
+        world.RunTicks(Crowd.Again);
+        Assert.Equal("one", Said(4));
+    }
 }

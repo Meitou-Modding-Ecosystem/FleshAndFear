@@ -12,18 +12,15 @@ namespace FleshAndFear.Tests;
 public sealed class ColdLifeTests
 {
     /// <summary>
-    /// One day: <paramref name="cold"/> hours at <paramref name="heat"/>, the rest warm by a fire.
+    /// One day: <paramref name="cold"/> hours at <paramref name="heat"/>, the rest warm.
     /// </summary>
-    static List<Voice.Topic> Day(Person person, float cold = 7, float heat = -50, bool company = true, float toll = 1, bool resting = true)
+    static void Day(Person person, float cold = 7, float heat = -50)
     {
-        var said = new List<Voice.Topic>();
         for (float hour = 0; hour < 24; hour += 0.25f)
         {
             person.Heat = hour < cold ? heat : 10;
-            if (ColdLife.Pass(person, 0.25f, resting && hour >= cold, company, toll) is { } topic) said.Add(topic);
+            ColdLife.Pass(person, 0.25f);
         }
-
-        return said;
     }
 
     static Person After(int days)
@@ -52,7 +49,7 @@ public sealed class ColdLifeTests
         for (int hour = 0; hour < 10 * 24; hour++)
         {
             person.Heat = hour % 2 == 0 ? -50 : 10;
-            ColdLife.Pass(person, 1, false, true, 1);
+            ColdLife.Pass(person, 1);
         }
 
         Assert.InRange(person.ColdDays, 9, 11.01f);
@@ -73,66 +70,6 @@ public sealed class ColdLifeTests
         Assert.Equal(before / 2, person.ColdDays, 0.01f);
     }
 
-    [Fact]
-    public void Bad_nights_without_rest_leave_a_fear_and_warn_first()
-    {
-        var person = new Person();
-        var said = new List<Voice.Topic>();
-        int nights = 0;
-        for (; person.ColdFear == 0 && nights < 20; nights++) said.AddRange(Day(person, heat: -80, company: false, toll: 1.3f, resting: false));
-
-        Assert.InRange(nights, 2, 3);
-        Assert.True(said.IndexOf(Voice.Topic.ColdWorn) is >= 0 and var warned && warned < said.IndexOf(Voice.Topic.ColdMarked));
-        Assert.True(person.Moods[Moods.Anxiety] > 0);
-    }
-
-    [Fact]
-    public void Rest_by_a_fire_in_company_keeps_most_people_whole()
-    {
-        var person = new Person();
-        for (int k = 0; k < 20; k++) Day(person, cold: 6, heat: -80, toll: ColdLife.Toll(person, company: true, bold: 0));
-
-        Assert.Equal(0, person.ColdFear);
-    }
-
-    [Fact]
-    public void Company_boldness_and_habit_ease_the_toll_and_gloom_adds_to_it()
-    {
-        float plain = ColdLife.Toll(new Person(), false, 0);
-        var gloomy = new Person();
-        gloomy.Moods[Moods.Gloom] = 80;
-
-        Assert.True(ColdLife.Toll(new Person(), true, 0) < plain);
-        Assert.True(ColdLife.Toll(new Person(), false, 80) < plain);
-        Assert.True(ColdLife.Toll(After(20), false, 0) < plain);
-        Assert.True(ColdLife.Toll(gloomy, false, 0) > plain);
-    }
-
-    [Fact]
-    public void Good_days_of_cold_end_the_fear_sooner_with_friends_and_kind_words()
-    {
-        static int Days(bool company, bool comforted)
-        {
-            var person = new Person { ColdFear = 1 };
-            int days = 0;
-            for (; person.ColdFear > 0 && days < 50; days++)
-            {
-                person.ComfortHours = comforted ? 1 : 0;
-                bool over = Day(person, company: company).Contains(Voice.Topic.ColdOvercome);
-                Assert.Equal(person.ColdFear == 0, over);
-            }
-
-            Assert.True(person.Moods[Moods.Confidence] > 0);
-            return days;
-        }
-
-        Assert.Equal((9, 3, 2), (Days(false, false), Days(true, false), Days(true, true)));
-
-        var bad = new Person { ColdFear = 1 };
-        Day(bad, heat: -80, toll: 0);
-        Assert.Equal(1, bad.ColdFear);
-    }
-
     [Theory]
     [InlineData(0, 1, 0, 0)]
     [InlineData(0, 0.2f, 0.59f, 0.61f)]
@@ -146,7 +83,7 @@ public sealed class ColdLifeTests
     {
         var (world, _) = TestWorld.New();
         var settings = TestWorld.AllOn();
-        settings.ColdLife = on;
+        settings.Temperature = on;
         var system = new NeedsSystem(settings, null, null, (_, _) => around, isFire: _ => isFire);
         var who = TestWorld.Put(world);
         var person = system.Book.Of(world.LastingIds.GetOrGive(who));
@@ -221,7 +158,7 @@ public sealed class ColdLifeTests
         var who = TestWorld.Put(world);
         var person = system.Book.Of(world.LastingIds.GetOrGive(who));
         ulong before = TestWorld.HashOf(system);
-        person.ColdLife = [12, 14, 0.5f, 3, 2, 1, -60, 1, 0.6f, 0.4f];
+        person.ColdLife = [12, 14, 0.5f, 3, 2];
         Assert.NotEqual(before, TestWorld.HashOf(system));
 
         var saved = new MemoryStream();
@@ -233,33 +170,48 @@ public sealed class ColdLifeTests
         Assert.Equal(TestWorld.HashOf(system), TestWorld.HashOf(again));
 
         var reading = NeedsReading.Of(person, TestWorld.AllOn());
-        Assert.Equal((2, true, 40), (reading.ColdStage, reading.ColdWorn, reading.ColdFear));
+        Assert.Equal(2, reading.ColdStage);
         var sent = new MemoryStream();
         new NeedsViewCodec().Write(new BinaryWriter(sent), new NeedsView(new Dictionary<CharacterId, NeedsReading> { [who] = reading }));
         sent.Position = 0;
         Assert.Equal(reading, new NeedsViewCodec().Read(new BinaryReader(sent)).Readings[who]);
-        Assert.Contains("Fears the cold (40 %)", Gauge.Of(reading).Single(g => g.Id == "heat").Tooltip);
+        Assert.Contains("Used to the cold", Gauge.Of(reading).Single(g => g.Id == "heat").Tooltip);
     }
 
     [Fact]
-    public void Habit_keeps_warmer_and_fear_makes_the_cold_stressful()
+    public void Habit_keeps_warmer()
     {
-        static (float Heat, float Stress) Night(float days, float fear, bool stress = true)
+        static float Night(float days)
         {
-            var settings = TestWorld.AllOn();
-            settings.Stress = stress;
-            var (world, system) = TestWorld.New(settings, (_, _) => Surroundings.Mild with { Air = -60 });
-            var who = TestWorld.Put(world);
-            var person = system.Book.Of(world.LastingIds.GetOrGive(who));
-            (person.ColdDays, person.ColdBest, person.ColdFear) = (days, days, fear);
+            var (world, system) = TestWorld.New(TestWorld.AllOn(), (_, _) => Surroundings.Mild with { Air = -60 });
+            var person = system.Book.Of(world.LastingIds.GetOrGive(TestWorld.Put(world)));
+            (person.ColdDays, person.ColdBest) = (days, days);
             TestWorld.Run(world, system, 6);
-            Assert.Equal(stress && fear > 0, NeedEffects.ColdFear.On(world, who) is not null);
-            return (person.Heat, person.Stress);
+            return person.Heat;
         }
 
-        Assert.True(Night(30, 0).Heat > Night(0, 0).Heat + 10);
-        Assert.Equal(0, Night(0, 0).Stress);
-        Assert.InRange(Night(0, 1).Stress, 30, Nerves.ColdFearedStop);
-        Assert.Equal(0, Night(0, 1, stress: false).Stress);
+        Assert.True(Night(30) > Night(0) + 10);
+    }
+
+    [Fact]
+    public void A_save_from_when_people_feared_the_cold_still_loads()
+    {
+        var (world, system) = TestWorld.New();
+        foreach (float water in new[] { 40f, 70f })
+        {
+            var person = system.Book.Of(world.LastingIds.GetOrGive(TestWorld.Put(world)));
+            (person.Water, person.ColdLife) = (water, [12, 14, 0.5f, 3, 2]);
+        }
+
+        var saved = new MemoryStream();
+        system.Write(saved);
+        // The same in layout 8: five more numbers at the end of each person.
+        byte[] now = saved.ToArray();
+        int each = (now.Length - 8) / 2;
+        byte[] old = [8, 0, 0, 0, .. now[4..(8 + each)], .. new byte[20], .. now[(8 + each)..], .. new byte[20]];
+        var (_, again) = TestWorld.New();
+        again.Read(new MemoryStream(old));
+        Assert.Equal([40f, 70f], again.Book.People.Select(p => p.Water).Order());
+        Assert.All(again.Book.People, p => Assert.Equal([12, 14, 0.5f, 3, 2], p.ColdLife));
     }
 }

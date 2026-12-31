@@ -88,17 +88,11 @@ warm air, 150 more at a fire. The Wet effect shows from 30.
 
 ### Life in the cold
 
-What the cold leaves in each person (`Weather/ColdLife.cs`). Its own setting; needs Temperature, and the fear needs Stress.
+What the cold leaves in each person (`Weather/ColdLife.cs`). Part of Temperature.
 
 - **Learning:** 6 hours at -25 or below teach a day's worth once the person is warm again (above -10), at most one day a day. Fast at first:
   the body feels 6 % less cold after 3 days, 16 % after 10, 27 % after 30, never more than 30 %.
 - **Forgetting:** after 10 days without cold, a quarter of a day each day, down to half of the most it knew.
-- **Wear:** each hour at -75 or below wears a person 8 %, freezing 15 %, a limb lost to the cold 60 %. Less in company, for the bold, the
-  confident and those used to the cold; more alone and for the gloomy. By a fire or in a bed 4 % an hour wears off, elsewhere 1 %, half as much
-  again in company. From 50 % on it says so and shows Worn by the cold.
-- **Fear:** at 100 % it fears the cold: stress rises in it, up to 65, it learns half as fast and its hands are half as good at a fire.
-- **Getting over it:** a day of cold that stayed above -75 takes 12 % off the fear, 34 % in company, 16 % more when comforted in it. At the end
-  it is more confident and has learned two days.
 - **Lighting a fire** (`Weather/Kindling.cs`): the game's campfire burns once placed; here the selected people have to light it, about 5 seconds'
   work, and any other open fire burns when built. In rain and wind only a part of the work lasts, for the best hands at it: in a storm none of a
   newcomer's, 80 % after 30 days. Under a roof the weather does nothing. Fires of towns and those already burning are never touched. A campfire
@@ -197,7 +191,7 @@ People say over their heads what they fear and feel (`Mind/Voice.cs`); *Spoken l
 ## People and the weather
 
 `Weather/Refuges.cs`. Townspeople with nothing to do get out of what would harm or soak them, stay while it lasts (at least 30 seconds) and go back to what they were
-doing. Looked at every 4 seconds, 60 people at most; the setting is "Weather and people".
+doing. Looked at every 4 seconds, 60 people at most; the setting is "People react".
 
 | Element | From | Where to | Who does not mind |
 | --- | --- | --- | --- |
@@ -224,7 +218,7 @@ doing. Looked at every 4 seconds, 60 people at most; the setting is "Weather and
 - **Refuges:** nobody goes to a fire or lamp that lies in either.
 - **A fire lit in gas** (`Weather/Flashes.cs`) sets it off: within 200 units outside, fading with distance, it costs each part up to 25 flesh (the game's own burn, with its
   protection), adds up to 40 stress and 30 heat, and heats a robot by up to 50. Whoever lights it warns first. Only a campfire people light: torches, lamps and fires
-  already burning do nothing, or whole regions would burn with no one there. Without "Life in the cold" fires burn when placed, and nothing goes up.
+  already burning do nothing, or whole regions would burn with no one there. With Temperature off fires burn when placed, and nothing goes up.
 - **Drawn** with the game's `kenshi_explosion1`, through the published view, so joined players see it too.
 
 ## Witnesses
@@ -312,7 +306,7 @@ by the hunger that mod adds, so with its "Hunger while digging" at 1 digging cou
 
 ## Saves and multiplayer
 
-Needs are saved by lasting id (system `fleshandfear-needs`, layout 8; 1 to 7 still load) and enter the state hash; what witnesses remember likewise
+Needs are saved by lasting id (system `fleshandfear-needs`, layout 9; 1 to 8 still load) and enter the state hash; what witnesses remember likewise
 (`fleshandfear-witnesses`, layout 1), and what everyone has left of its breath
 (`fleshandfear-breath`, layout 1). A canteen's water is the item's
 charges; foul water and a barrel's rest are the mod's tag on the item. The world's owner runs the system. A joined player's game gets the icons through the

@@ -12,7 +12,7 @@ public sealed class PeopleBook
     /// <summary>
     /// The save layout's version: 2 added the mind (memories, the last foe, panic), 3 the wetness, 4 illness and boiling, 5 frozen limbs, 6 drink and moods, 7 tea, cloth and comfort, 8 life in the cold.
     /// </summary>
-    public const int SaveVersion = 8;
+    public const int SaveVersion = 9;
 
     /// <summary>
     /// The people by lasting id.
@@ -148,6 +148,8 @@ public sealed class PeopleBook
             for (int mood = 0; mood < person.Moods.Length; mood++) person.Moods[mood] = r.ReadSingle();
             if (version >= 7) (person.TeaHours, person.CoolHours, person.ComfortHours) = (r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             if (version >= 8) person.ColdLife = [.. person.ColdLife.Select(_ => r.ReadSingle())];
+            // Layout 8 also had how worn by the cold and afraid of it someone was, which is gone.
+            for (int gone = 0; version == 8 && gone < 5; gone++) r.ReadSingle();
         }
     }
 

@@ -62,7 +62,7 @@ public sealed class MoodTests
         var person = new Person();
         Array.Fill(person.Moods, 80);
         var settings = TestWorld.AllOn();
-        settings.Moods = false;
+        settings.Stress = false;
         Moods.Pass(person, settings, 1, 3, false, false);
         Assert.All(person.Moods, mood => Assert.Equal(0, mood));
     }

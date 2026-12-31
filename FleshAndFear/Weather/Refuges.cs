@@ -290,7 +290,7 @@ public sealed class Refuges(
     {
         if (world.Tick % NeedsSystem.UpdateTicks != 0) return;
 
-        if (!settings.Refuge)
+        if (!settings.Reactions)
         {
             foreach (var (slot, stay) in _stays.ToList()) End(world, slot, stay);
             _again.Clear();

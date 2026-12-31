@@ -70,7 +70,7 @@ public static class Feelings
         2 => ". Used to the cold: feels it less, can light a fire in rain",
         3 => ". Hardened by the cold: can light a fire in a storm",
         _ => ". Veteran of the cold: can light a fire in any storm",
-    } + (reading.ColdFear > 0 ? $". Fears the cold ({reading.ColdFear} %): good nights in company end it" : reading.ColdWorn ? ". Worn by the cold: needs rest by a fire" : "");
+    };
 
     /// <summary>
     /// How someone this stressed feels.

@@ -18,7 +18,7 @@ namespace FleshAndFear.Show;
 /// </summary>
 public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, string Fears = "", Trend Trend = Trend.Steady, bool Wet = false,
     int? Canteen = null, bool Foul = false, byte Frozen = 0, byte Dead = 0, Vector4 Cover = default, Vector3 Moods = default,
-    byte ColdStage = 0, bool ColdWorn = false, byte ColdFear = 0, byte Winded = 0, bool Machine = false)
+    byte ColdStage = 0, byte Winded = 0, bool Machine = false)
 {
     /// <summary>
     /// The reading of a robot, which has no needs but heats when it is hunted, hunts or fights: 0 at rest to 100 (<see cref="Strain.Exhaustion"/>).
@@ -41,8 +41,8 @@ public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, s
         settings.Thirst && inventory is not null && WaterItems.Canteens(inventory).Any(WaterItems.Dirty),
         Weather.Frost.Mask(person.Frozen), Weather.Frost.Mask(person.Dead),
         settings is { Temperature: true, Deadly: true } ? new Vector4(Shown(person, 0), Shown(person, 1), Shown(person, 2), Shown(person, 3)) : default,
-        settings.HasMoods ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default,
-        settings.HasColdLife ? (byte)Weather.ColdLife.Stage(person.ColdDays) : (byte)0, person.ColdWorn >= Weather.ColdLife.Worn, (byte)MathF.Ceiling(100 * person.ColdFear),
+        settings.Stress ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default,
+        settings.Temperature ? (byte)Weather.ColdLife.Stage(person.ColdDays) : (byte)0,
         settings.Breath ? (byte)person.Winded : (byte)0);
 
     /// <summary>
@@ -136,8 +136,6 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             for (int limb = 0; limb < Weather.Frost.Limbs; limb++) writer.Write((sbyte)MathF.Round(100 * reading.Cover[limb]));
             for (int mood = 0; mood < Mind.Moods.Count; mood++) writer.Write((byte)reading.Moods[mood]);
             writer.Write(reading.ColdStage);
-            writer.Write(reading.ColdWorn);
-            writer.Write(reading.ColdFear);
             writer.Write(reading.Winded);
             writer.Write(reading.Machine);
         }
@@ -162,7 +160,7 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             readings[who] = new NeedsReading(Need(reader), Need(reader), Need(reader), reader.ReadString(), (Trend)reader.ReadByte(), reader.ReadBoolean(),
                 reader.ReadInt32() is var canteen and >= 0 ? canteen : null, reader.ReadBoolean(), reader.ReadByte(), reader.ReadByte(),
                 new Vector4(reader.ReadSByte(), reader.ReadSByte(), reader.ReadSByte(), reader.ReadSByte()) / 100,
-                new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()), reader.ReadByte(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadByte(), reader.ReadBoolean());
+                new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()), reader.ReadByte(), reader.ReadByte(), reader.ReadBoolean());
         }
 
         var flashes = new Weather.Flash[reader.ReadByte()];

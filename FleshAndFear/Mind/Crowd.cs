@@ -51,6 +51,8 @@ public sealed class Crowd
 
     readonly List<(long Tick, Vector3 At, object About)> _said = [];
 
+    readonly List<(long Tick, Vector3 At, string Text)> _words = [];
+
     /// <summary>
     /// The one of <paramref name="world"/>.
     /// </summary>
@@ -68,6 +70,20 @@ public sealed class Crowd
 
         _said.Add((now, at, about));
         return true;
+    }
+
+    /// <summary>
+    /// The first of <paramref name="texts"/>, from <paramref name="from"/> on, that nobody within <see cref="Range"/> of <paramref name="slot"/> said
+    /// within <see cref="Again"/>: two people do not say the same words at once. The one at <paramref name="from"/> when all were said.
+    /// </summary>
+    public string Fresh(World world, int slot, IReadOnlyList<string> texts, int from)
+    {
+        var at = world.Characters.Next[slot].Position;
+        _words.RemoveAll(said => world.Tick - said.Tick >= Again || said.Tick > world.Tick);
+        string text = Enumerable.Range(from, texts.Count).Select(k => texts[k % texts.Count])
+            .FirstOrDefault(t => !_words.Any(said => said.Text == t && Vector3.DistanceSquared(said.At, at) <= Range * Range)) ?? texts[from];
+        _words.Add((world.Tick, at, text));
+        return text;
     }
 
     bool HasRoom(World world, Vector3 at, object about, bool small)

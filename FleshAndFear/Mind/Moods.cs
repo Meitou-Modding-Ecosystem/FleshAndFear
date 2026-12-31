@@ -58,7 +58,7 @@ public static class Moods
     /// </summary>
     public static void Pass(Person person, FleshAndFearSettings settings, float hours, float hunger, bool resting, bool company)
     {
-        if (!settings.HasMoods)
+        if (!settings.Stress)
         {
             Array.Clear(person.Moods);
             return;

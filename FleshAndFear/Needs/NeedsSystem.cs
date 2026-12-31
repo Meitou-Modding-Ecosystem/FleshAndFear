@@ -121,7 +121,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     public void SlowWorld(World world)
     {
         _panic.Tick();
-        if (_settings.HasColdLife) _kindling.Update(world);
+        if (_settings.Temperature) _kindling.Update(world);
         if (world.Tick % UpdateTicks != 0) return;
 
         float hours = (float)(UpdateTicks * world.TickSeconds / World.SecondsPerGameHour);
@@ -193,7 +193,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         var exertion = Exertions.Of(cold, hot.Velocity);
         if (exertion == Exertion.Light && Digging.Is(world, slot, cold)) exertion = Exertion.Digging;
         float heat = person.Heat, wet = person.Wet;
-        if (_settings.Temperature) Expose(person, cold, around, exertion, hours, _settings.HasColdLife);
+        if (_settings.Temperature) Expose(person, cold, around, exertion, hours);
         else (person.Around, person.Wet) = (0, 0);
         Rates.Pass(person, _settings, hours, exertion, medical.Bleeding > 0, person.Around,
             Nerves.CalmingOf(danger, cold.InCombat, cold.InSomething == HeldState.Bed, around.Fire > 0) * Moods.Calm(person) * (_hunted ? WastelandLink.HuntedCalm : 1));
@@ -212,8 +212,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
             Journal.Note(world, cold, person, _settings, "has a limb killed by the cold");
         }
 
-        if (_settings.HasColdLife) Live(world, slot, cold, person, around, danger, hours, limbs);
-        else ColdLife.Calm(person);
+        if (_settings.Temperature && ColdLife.Pass(person, hours) && limbs is null && !medical.Unconscious && !danger.Any) _voice.Say(world, slot, Voice.Topic.ColdUsed);
         if (limbs is { } news && !medical.Unconscious) _voice.Say(world, slot, news);
 
         bool sick = person.SickHours > 0;
@@ -294,20 +293,6 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     }
 
     /// <summary>
-    /// Lets the cold teach the person or wear it down (<see cref="ColdLife"/>); without stress nothing leaves a fear.
-    /// </summary>
-    void Live(World world, int slot, CharacterCold cold, Person person, in Surroundings around, Danger danger, float hours, Voice.Topic? limbs)
-    {
-        bool company = danger.Friends > 0;
-        float toll = _settings.Stress && person.Heat <= ColdLife.WearsAt
-            ? _settings.Speed * ColdLife.Toll(person, company, Temper.Of(world, cold).Bold) : 0;
-        if (_settings.Stress && limbs == Voice.Topic.LimbDead) ColdLife.Maim(person);
-        var news = ColdLife.Pass(person, hours, around.Bed || around.Fire > 0, company, toll);
-        if (!_settings.Stress) ColdLife.Calm(person);
-        if (news is { } topic && limbs is null && !cold.Medical!.Unconscious && !danger.Any) _voice.Say(world, slot, topic);
-    }
-
-    /// <summary>
     /// Moves the person's moods; it says so when one takes hold.
     /// </summary>
     void Feel(World world, int slot, Person person, float hours, MedicalState medical, in Surroundings around, Danger danger)
@@ -323,12 +308,12 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// <summary>
     /// Wets or dries the person and finds the temperature its surroundings pull it to.
     /// </summary>
-    static void Expose(Person person, CharacterCold cold, in Surroundings around, Exertion exertion, float hours, bool hardened)
+    static void Expose(Person person, CharacterCold cold, in Surroundings around, Exertion exertion, float hours)
     {
         var worn = Clothing.Of(cold);
         person.Wet = Body.Wet(person.Wet, around, worn, hours);
         float pull = Body.Pull(around, worn, person.Wet, exertion, cold.Race);
-        person.Around = Remedies.Ease(person, hardened && pull < 0 ? pull * ColdLife.Felt(person) : pull);
+        person.Around = Remedies.Ease(person, pull < 0 ? pull * ColdLife.Felt(person) : pull);
     }
 
     /// <summary>

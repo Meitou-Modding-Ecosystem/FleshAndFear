@@ -48,8 +48,8 @@ public readonly record struct Climate(float Day, float Night)
         ["Raptor Island"] = new(15, -30), ["Fog Islands"] = new(5, -35),
 
         // The cold north.
-        ["Floodlands"] = new(0, -45), ["Obedience"] = new(5, -40), ["Cannibal Plains"] = new(5, -50), ["Berserker Country"] = new(5, -45),
-        ["Darkfinger"] = new(0, -50), ["Northern Coast"] = new(-10, -60), ["Leviathan Coast"] = new(-10, -60), ["The Iron Trail"] = new(-5, -55),
+        ["Floodlands"] = new(-5, -70), ["Obedience"] = new(0, -60), ["Cannibal Plains"] = new(0, -80), ["Berserker Country"] = new(0, -75),
+        ["Darkfinger"] = new(-5, -85), ["Northern Coast"] = new(-15, -100), ["Leviathan Coast"] = new(-15, -100), ["The Iron Trail"] = new(-10, -90),
     };
 
     /// <summary>

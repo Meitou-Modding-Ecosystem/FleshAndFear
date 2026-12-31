@@ -50,8 +50,18 @@ public sealed class FrostTests
     {
         Assert.InRange(Share(Freezing, 0, 1, p => p.Frozen[LeftLeg] > 0), 0.06f, 0.1f);
         Assert.InRange(Share(Freezing, 1, 1, p => p.Frozen[LeftLeg] > 0), 0.025f, 0.055f);
-        Assert.Equal(0, Share(p => (p.Heat, p.ExtremeHours) = (-100, 0.5f), 0, 1, p => p.Frozen.Any(h => h > 0)));
         Assert.Equal(0, Share(p => (p.Heat, p.ExtremeHours) = (100, 5), 0, 5, p => p.Frozen.Any(h => h > 0)));
+    }
+
+    [Fact]
+    public void Limbs_freeze_while_the_person_is_still_awake_but_not_before_great_cold()
+    {
+        static bool Froze(Person p) => p.Frozen.Any(h => h > 0);
+        var awake = new Person { Heat = -85 };
+        Assert.False(Rates.Down(awake));
+        Assert.InRange(Share(p => p.Heat = -85, 0, 4, Froze), 0.4f, 0.65f);
+        Assert.InRange(Share(p => p.Heat = -76, 0, 4, Froze), 0.1f, 0.3f);
+        Assert.Equal(0, Share(p => p.Heat = -74, 0, 20, Froze));
     }
 
     [Theory]

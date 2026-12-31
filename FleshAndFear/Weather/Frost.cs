@@ -6,7 +6,7 @@ using Meitou.Simulation.Bodies;
 namespace FleshAndFear.Weather;
 
 /// <summary>
-/// Limbs lost to the cold (docs/flesh-and-fear.md "Frozen limbs"): hours of freezing can freeze an arm or a leg through. Once the body warms up the
+/// Limbs lost to the cold (docs/flesh-and-fear.md "Frozen limbs"): hours of great cold can freeze an arm or a leg through. Once the body warms up the
 /// limb comes back or is dead. A dead one never heals and poisons the blood until someone cuts it off (<see cref="AmputateCommand"/>).
 /// Limbs go by the game's slots: left arm, right arm, left leg, right leg.
 /// </summary>
@@ -18,9 +18,10 @@ public static class Frost
     public const int Limbs = 4;
 
     /// <summary>
-    /// The hours of freezing no limb is at risk in, then the chance an hour that a bare limb freezes through; clothes halve it.
+    /// The body's cold from which a bare limb can freeze through, long before the body itself gives in; the chance of it an hour there, and at
+    /// <see cref="Rates.Extreme"/>. Clothes halve it.
     /// </summary>
-    public const float SafeHours = 1, FreezeChance = 0.08f;
+    public const float FreezesAt = -75, FreezeChance = 0.01f, FreezeChanceAtWorst = 0.08f;
 
     /// <summary>
     /// The temperature from which a frozen limb thaws.
@@ -46,6 +47,12 @@ public static class Frost
     /// The chance that a limb frozen for <paramref name="hours"/> is dead when it thaws.
     /// </summary>
     public static float DeathChance(float hours) => MathF.Min(DeadAtOnce + DeadAnHour * hours, DeadAtMost);
+
+    /// <summary>
+    /// The chance an hour that a bare limb of someone at <paramref name="heat"/> freezes.
+    /// </summary>
+    public static float FreezeChanceAt(float heat) => heat > FreezesAt ? 0
+        : float.Lerp(FreezeChance, FreezeChanceAtWorst, MathF.Min((FreezesAt - heat) / (Rates.Extreme + FreezesAt), 1));
 
     /// <summary>
     /// The cold from which hands and feet go numb, before anything freezes; and the hours the cold and the rot take to have the whole limb.
@@ -92,7 +99,7 @@ public static class Frost
                 news = dead ? Voice.Topic.LimbDead : news is Voice.Topic.LimbDead ? news : Voice.Topic.LimbSaved;
             }
             else if (person.Frozen[limb] > 0) person.Frozen[limb] += hours;
-            else if (person.Heat < 0 && person.ExtremeHours > SafeHours && roll < FreezeChance * (1 - covered / 2) * hours)
+            else if (roll < FreezeChanceAt(person.Heat) * (1 - covered / 2) * hours)
             {
                 person.Frozen[limb] = hours;
                 news ??= limb < 2 ? Voice.Topic.ArmFrozen : Voice.Topic.LegFrozen;

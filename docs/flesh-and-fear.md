@@ -54,6 +54,8 @@ slot hides it on the character.
 What the surroundings pull a body to, on the scale of the need itself. The game has no temperatures, so they are the mod's.
 
 - **Region and hour:** a day and a night value per region (`Weather/Climate.cs`), smoothly between 14:00 and 2:00. Unnamed regions: 20 and -25.
+  Only the far north can freeze a dry person: rags and no fire lose a limb there in a night or two; some
+  clothes put it off for days; a fire at night or clothes covering everything keep people whole.
 - **Under a roof** (a building, or another mod's shelter): 40 % of it, and no rain or wind.
 - **In a cave of Excavation:** the same at the entrance, down to 10 % from 250 units in: cool in the desert, mild in the snow.
 - **Rain** up to -15, **wind** up to -10 (twice that when soaked), **soaked** -40.
@@ -74,8 +76,8 @@ warm air, 150 more at a fire. The Wet effect shows from 30.
 
 ### Frozen limbs
 
-- **Frozen:** after the first hour of freezing, each arm and leg has 8 % an hour to freeze through (half that in clothes covering everything). A frozen or dead leg
-  limps, an arm hangs and holds nothing.
+- **Frozen:** from -75 on, with the person still awake, each arm and leg has 1 % an hour to freeze through, rising to 8 % at -95 (half that in clothes covering
+  everything). A frozen or dead leg limps, an arm hangs and holds nothing.
 - **Thaw:** once the body is above -40 the limb comes back, or is dead: 25 % plus 10 % for each hour it was frozen, at most 90 %.
 - **Dead:** never heals. After 12 hours it poisons the blood (weaker, slower), after 72 it kills.
 - **Amputation:** hold the right button on the person, "Amputate left leg". The first selected character cuts, within 40 units, awake, with a working arm;

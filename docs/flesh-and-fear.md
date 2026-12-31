@@ -81,9 +81,9 @@ warm air, 150 more at a fire. The Wet effect shows from 30.
 - **Amputation:** hold the right button on the person, "Amputate left leg". The first selected character cuts, within 40 units, awake, with a working arm;
   it may be the same person. 30 blood lost at no Medic skill, 8 at 100, x1.3 on oneself; a first aid kit (20 charges) closes the wound. 30 stress. The
   stump takes the game's prosthetics.
-- **Look:** it grows from the hand or foot up. Below -60 the clothing's ends frost over; ice climbs a frozen limb in 3 hours and melts as the body warms
+- **Look:** it grows from the hand or foot up. Below -60 the clothing's ends frost over; frostbitten blotches climb a frozen limb in 3 hours and fade as the body warms
   up; black flesh climbs a dead one in 12. Clothing frosts over or goes black through a character surface hook (`items/shaders/frost.glsl`), whose number the engine does not give to
-  bare skin, so ice or dead flesh hangs on the forearm or shin bone (`ItemModels/ice-*`, `dead-*`, three steps each).
+  bare skin, so frostbitten or dead skin, a thin shell full of holes, hangs on the forearm or shin bone (`ItemModels/ice-*`, `dead-*`, three steps each).
 
 ### Life in the cold
 

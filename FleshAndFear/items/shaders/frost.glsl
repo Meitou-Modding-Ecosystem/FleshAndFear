@@ -31,8 +31,8 @@ void hookSurface(inout vec3 albedo, inout float gloss, inout float metal, inout 
     {
         float cover = grown * (0.5 + 0.5 * smoothstep(0.25, 0.6, grain + 0.4 * value));
         float bright = 0.75 + 0.35 * noise(bind * 22.0);
-        albedo = mix(albedo, vec3(0.78, 0.82, 0.85) * bright, cover * 0.8);
-        gloss = mix(gloss, 0.6, cover * 0.7);
+        albedo = mix(albedo, vec3(0.58, 0.60, 0.64) * bright, cover * 0.35);
+        gloss = mix(gloss, 0.45, cover * 0.4);
         metal = mix(metal, 0.0, cover);
     }
     else if (value < 0.0)

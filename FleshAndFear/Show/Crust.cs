@@ -6,7 +6,7 @@ using Meitou.Simulation;
 namespace FleshAndFear.Show;
 
 /// <summary>
-/// The ice on a frozen forearm or shin and the black flesh of a dead one, hung on the bone: a game's shader hook gives no number to bare skin, so
+/// The frostbitten skin of a frozen forearm or shin and the black flesh of a dead one, hung on the bone: a game's shader hook gives no number to bare skin, so
 /// <see cref="FrostLook"/> covers only the clothing. Joined players get them with the character.
 /// </summary>
 public static class Crust
@@ -25,7 +25,7 @@ public static class Crust
     static readonly Vector3 Arm = new(1.25f, -0.9f, 0), Leg = new(2.1f, -0.9f, 0);
 
     /// <summary>
-    /// The models of a limb's ice, each covering more of it, from the wrist or ankle up.
+    /// The models of a limb's frostbite, each covering more of it, from the wrist or ankle up.
     /// </summary>
     const int Stages = 3;
 

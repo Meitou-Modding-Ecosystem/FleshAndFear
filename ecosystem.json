@@ -1,0 +1,12 @@
+{
+  "does": "Survival of body and mind for the players' people: thirst, temperature, frozen limbs, breath, stress, panic, moods and memory of who beat them. Townspeople flee hazards and seek fires and shade.",
+  "touches": ["needs", "weather", "fear", "stamina", "injuries", "medical", "items", "shops", "ai", "sound", "ui"],
+  "api": "FleshAndFear.FleshAndFearApi v1, by reflection. Event Happened: panicked, overcame, died of a need. Frighten(world, who, stress) adds or calms stress, Fears asks whether one fears another, NameFoes and RememberDefeat give rivals names to be feared by.",
+  "worksWith": {
+    "excavation": "Caves shelter people but are dark, and digging is hard work",
+    "kenzzz": "Sleep stays with KenZzz; its Stamina() is read here",
+    "Living Voices": "Personality decides how people react; companions remember who ran",
+    "The Wasteland Remembers": "Rivals are feared by name, titled companions give heart, a hunt keeps stress up"
+  },
+  "planned": ["Needs for NPCs: they react today, but do not thirst, freeze or panic", "Fourteen animations of its own, briefs in docs/flesh-and-fear-animations.md"]
+}

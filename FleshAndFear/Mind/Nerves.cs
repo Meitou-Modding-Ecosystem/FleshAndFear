@@ -31,11 +31,6 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
     public const float AmongDead = 0.3f, AmongDeadStop = 50;
 
     /// <summary>
-    /// Stress an hour in the cold for someone who fears it (<see cref="Weather.ColdLife"/>), less in company, and the level it stops at.
-    /// </summary>
-    public const float ColdFeared = 30, ColdFearedStop = 65;
-
-    /// <summary>
     /// What each unit of food eaten takes off the stress.
     /// </summary>
     public const float MealCalms = 0.1f;
@@ -106,8 +101,6 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
         if (danger.Hunted && !fighting) Raise(person, Chased * seconds * foes, ChasedStop);
         if (person.Water <= 10 || MathF.Abs(person.Heat) >= 75) Raise(person, Suffering * hours, SufferingStop);
         if (person.AmongDead) Raise(person, AmongDead * seconds * dark, AmongDeadStop);
-        if (person.ColdFear > 0 && person.Heat <= Weather.ColdLife.TeachesAt)
-            Raise(person, ColdFeared * person.ColdFear * (danger.Friends > 0 ? 0.6f : 1) * hours, ColdFearedStop);
         return feared;
     }
 

@@ -142,7 +142,7 @@ public sealed class Witnesses(FleshAndFearSettings settings, FactionRelations? r
 
     public void HitResolved(World world, in CombatHit hit)
     {
-        if (!settings.Witnesses || !hit.VictimWasAlive || hit.Attacker == hit.Victim) return;
+        if (!settings.Reactions || !hit.VictimWasAlive || hit.Attacker == hit.Victim) return;
         if (ColdOf(world, hit.Attacker) is not { } attacker || ColdOf(world, hit.Victim) is not { } victim || attacker.IsPlayer == victim.IsPlayer) return;
 
         if (victim.IsPlayer)
@@ -162,7 +162,7 @@ public sealed class Witnesses(FleshAndFearSettings settings, FactionRelations? r
     /// </summary>
     public void Died(World world, in CharacterDeath death)
     {
-        if (!settings.Witnesses || death.Site != DeathSite.Execution || ColdOf(world, death.Killer) is not { IsPlayer: true }) return;
+        if (!settings.Reactions || death.Site != DeathSite.Execution || ColdOf(world, death.Killer) is not { IsPlayer: true }) return;
         if (ColdOf(world, death.Victim) is { IsPlayer: false }) _blows[death.Victim.Slot] = (death.Victim, new Blow { Culprit = death.Killer, Tick = world.Tick });
     }
 
@@ -185,7 +185,7 @@ public sealed class Witnesses(FleshAndFearSettings settings, FactionRelations? r
     {
         if (world.Tick % Needs.NeedsSystem.UpdateTicks != 0) return;
 
-        if (!settings.Witnesses)
+        if (!settings.Reactions)
         {
             foreach (var doing in _doing) Stop(world, doing);
             _doing.Clear();

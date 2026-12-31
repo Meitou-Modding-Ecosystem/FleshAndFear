@@ -205,7 +205,7 @@ public sealed class WitnessTests
     [Fact]
     public void Nothing_happens_with_the_setting_off()
     {
-        var scene = New(new FleshAndFearSettings { Witnesses = false });
+        var scene = New(new FleshAndFearSettings { Reactions = false });
         scene.Kill();
         Assert.Equal(0, scene.System.Grudges.Count);
         Assert.Equal(0, scene.System.Acting);

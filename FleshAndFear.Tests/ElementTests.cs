@@ -166,7 +166,7 @@ public sealed class ElementTests
     [Fact]
     public void The_players_people_the_busy_and_the_mod_switched_off_are_left_alone()
     {
-        foreach (var town in new[] { new Town(player: true), new Town { Idle = false }, new Town(new FleshAndFearSettings { Refuge = false }) })
+        foreach (var town in new[] { new Town(player: true), new Town { Idle = false }, new Town(new FleshAndFearSettings { Reactions = false }) })
         {
             town.Around = Of(Element.Acid);
             town.Look();
@@ -275,7 +275,7 @@ public sealed class ElementTests
         var town = new Town(settings) { Around = Of(Element.Acid) };
         town.Look();
         Assert.Equal(1, town.System.Count);
-        settings.Refuge = false;
+        settings.Reactions = false;
         town.Look();
         Assert.Equal(0, town.System.Count);
         Assert.Null(town.Cold.OrderQueue.Front);

@@ -251,21 +251,9 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         MeetBold,
 
         /// <summary>
-        /// The cold taught something, wore someone down, left a fear, comes back over someone who fears it, and lost its hold (<see cref="Weather.ColdLife"/>).
+        /// The cold taught something (<see cref="Weather.ColdLife"/>).
         /// </summary>
         ColdUsed,
-
-        /// <inheritdoc cref="ColdUsed"/>
-        ColdWorn,
-
-        /// <inheritdoc cref="ColdUsed"/>
-        ColdMarked,
-
-        /// <inheritdoc cref="ColdUsed"/>
-        ColdDread,
-
-        /// <inheritdoc cref="ColdUsed"/>
-        ColdOvercome,
 
         /// <summary>
         /// A fire in foul weather will not light, and does (<see cref="Weather.Kindling"/>).
@@ -348,10 +336,6 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         [Topic.MeetGrieving] = ["I still see it when I close my eyes.", "How do you sleep?"],
         [Topic.MeetBold] = ["I know what you did.", "I'm watching you.", "Try that with me."],
         [Topic.ColdUsed] = ["The cold doesn't bite like it used to.", "I'm starting to know this cold."],
-        [Topic.ColdWorn] = ["One more night like that and I'm done.", "I can't get warm anymore. Not inside."],
-        [Topic.ColdMarked] = ["I can still feel it. I'll always feel it.", "Don't make me go back out in that."],
-        [Topic.ColdDread] = ["No. Not the cold again...", "It's starting. Stay close to me."],
-        [Topic.ColdOvercome] = ["I'm cold. That's all. Just cold.", "It didn't take me. It won't."],
         [Topic.FireFails] = ["The wind keeps killing it.", "It won't catch. Everything's wet."],
         [Topic.FireLit] = ["There. Back to the wind, small sticks first.", "It holds. Come closer, all of you."],
         [Topic.SmellsGas] = ["Not here. One spark and all of this burns.", "Smell that? Light it and we all go up.", "This is gas. Somewhere else, please."],

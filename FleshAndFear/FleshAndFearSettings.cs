@@ -43,26 +43,14 @@ public sealed class FleshAndFearSettings
     /// <summary>
     /// Whether people feel cold and heat.
     /// </summary>
-    [Setting("Temperature", Hint = "People feel cold and heat.")]
+    [Setting("Temperature", Hint = "People feel cold and heat, and slowly get used to the cold they live through. A new campfire has to be lit.")]
     public bool Temperature { get; set; } = true;
 
     /// <summary>
     /// Whether people feel stress.
     /// </summary>
-    [Setting("Stress", Hint = "People feel tension, fear and panic.")]
+    [Setting("Stress", Hint = "People feel tension, fear and panic. Days of victories, strain or loss make them confident, anxious or gloomy.")]
     public bool Stress { get; set; } = true;
-
-    /// <summary>
-    /// Whether people grow confident, anxious or gloomy over days.
-    /// </summary>
-    [Setting("Moods", Hint = "Days of victories, strain or loss make people confident, anxious or gloomy. Needs Stress.")]
-    public bool Moods { get; set; } = true;
-
-    /// <summary>
-    /// Whether people learn from the cold they live through, or come to fear it.
-    /// </summary>
-    [Setting("Life in the cold", Hint = "People get used to the cold they live through, and learn to light a fire in a storm. Too much of it leaves a fear. Needs Temperature.")]
-    public bool ColdLife { get; set; } = true;
 
     /// <summary>
     /// Whether danger costs breath, everyone's.
@@ -71,16 +59,10 @@ public sealed class FleshAndFearSettings
     public bool Breath { get; set; } = true;
 
     /// <summary>
-    /// Whether NPCs react to and remember what the players' people do to others.
+    /// Whether NPCs react: to what the players' people do to others, which they remember, and to the weather when they are idle.
     /// </summary>
-    [Setting("Witnesses", Hint = "People who see you beat down or kill someone react by their nature, and remember it for days.")]
-    public bool Witnesses { get; set; } = true;
-
-    /// <summary>
-    /// Whether idle townspeople look for a roof, a fire, shade or light.
-    /// </summary>
-    [Setting("Weather and people", Hint = "Townspeople with nothing to do get out of storms, acid rain and heat, warm themselves at fires and keep to the light.")]
-    public bool Refuge { get; set; } = true;
+    [Setting("People react", Hint = "Those who see you beat down or kill someone react and remember it for days. Townspeople get out of foul weather, gather at fires and keep to the light.")]
+    public bool Reactions { get; set; } = true;
 
     /// <summary>
     /// Whether people say the mod's lines over their heads.
@@ -93,16 +75,6 @@ public sealed class FleshAndFearSettings
     /// </summary>
     [Setting("Breathing volume", Hint = "How loud afraid, breathless, overheated and freezing people breathe and shiver. 0 turns it off.", Min = 0, Max = 100, Step = 10)]
     public int BodySounds { get; set; } = 100;
-
-    /// <summary>
-    /// Whether moods are on: they live on stress.
-    /// </summary>
-    public bool HasMoods => Moods && Stress;
-
-    /// <summary>
-    /// Whether people learn from the cold: they have to feel it.
-    /// </summary>
-    public bool HasColdLife => ColdLife && Temperature;
 
     /// <summary>
     /// How much faster than Normal the needs change.

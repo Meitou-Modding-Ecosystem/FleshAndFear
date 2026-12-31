@@ -407,7 +407,8 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
 
         _last[who] = world.Tick;
         int pick = (int)((ulong)(world.Tick + (line ?? who.Slot)) % (ulong)lines.Length);
-        world.Bark(who, string.Format(System.Globalization.CultureInfo.InvariantCulture, lines[pick], kind));
+        var texts = lines.Select(l => string.Format(System.Globalization.CultureInfo.InvariantCulture, l, kind)).ToList();
+        world.Bark(who, Crowd.Of(world).Fresh(world, who.Slot, texts, pick));
         return true;
     }
 

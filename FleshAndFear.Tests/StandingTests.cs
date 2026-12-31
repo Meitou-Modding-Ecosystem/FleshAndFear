@@ -118,4 +118,27 @@ public sealed class StandingTests : IDisposable
 
         Assert.Equal((Lasting(friend), Lasting(brave)), (Assert.Single(_told).Observer, _told[0].About));
     }
+
+    [Theory]
+    [InlineData("unburied", false, true)]
+    [InlineData("unburied", true, false)]
+    [InlineData("smith", false, false)]
+    [InlineData("headsman", false, false)]
+    public void Only_a_fighters_own_title_steadies(string id, bool squad, bool steadies) =>
+        Assert.Equal(steadies, WastelandLink.IsFighter([new Dictionary<string, object> { ["Id"] = id, ["Name"] = "", ["Squad"] = squad }]));
+
+    [Fact]
+    public void Beside_a_known_fighter_enemies_frighten_less()
+    {
+        var nerves = new Nerves(TestWorld.AllOn(), new PeopleBook(), null);
+        float Fright(string? beside)
+        {
+            var person = new Person();
+            nerves.Feel(person, new Danger(9, 1, true, default, [], false) { Steadying = beside }, 5, 0, false);
+            return person.Stress;
+        }
+
+        Assert.True(Fright(null) > 1);
+        Assert.Equal(Nerves.SteadiedShare, Fright("Mu") / Fright(null), 0.01f);
+    }
 }

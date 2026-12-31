@@ -18,6 +18,11 @@ public sealed record Danger(int Enemies, int Friends, bool Hunted, Vector3 Centr
     public const float Near = 800;
 
     /// <summary>
+    /// How near a companion with a fighter's name steadies someone (<see cref="WastelandLink.Renowned"/>).
+    /// </summary>
+    public const float Beside = 300;
+
+    /// <summary>
     /// The light below which it is dark.
     /// </summary>
     const float DarkBelow = 0.45f;
@@ -33,6 +38,11 @@ public sealed record Danger(int Enemies, int Friends, bool Hunted, Vector3 Centr
     public bool Any => Enemies > 0 || Hunted;
 
     /// <summary>
+    /// The nearest companion beside it whose name as a fighter steadies it, or null.
+    /// </summary>
+    public string? Steadying { get; init; }
+
+    /// <summary>
     /// What the character in <paramref name="slot"/> senses, from the game's own senses.
     /// </summary>
     public static Danger Look(World world, int slot, FactionRelations? relations)
@@ -46,6 +56,7 @@ public sealed record Danger(int Enemies, int Friends, bool Hunted, Vector3 Centr
         var sum = Vector3.Zero;
         int enemies = 0, friends = 0;
         bool hunted = false;
+        var beside = new List<(float Far, int Slot)>();
         foreach (var entry in senses.Entries)
         {
             if ((entry.Tags & (SenseTag.Ko | SenseTag.Imprisoned)) != 0 || (uint)entry.Target >= (uint)table.Next.Length) continue;
@@ -57,6 +68,8 @@ public sealed record Danger(int Enemies, int Friends, bool Hunted, Vector3 Centr
             if (!after && (entry.Tags & SenseTag.Enemy) == 0)
             {
                 if ((entry.Tags & SenseTag.Ally) != 0) friends++;
+                float far = Vector3.DistanceSquared(other.Position, here);
+                if (cold.IsPlayer && cold.Faction == table.Cold(slot)!.Faction && far <= Beside * Beside) beside.Add((far, entry.Target));
                 continue;
             }
 
@@ -66,6 +79,9 @@ public sealed record Danger(int Enemies, int Friends, bool Hunted, Vector3 Centr
             if (Kind.Of(world, new CharacterId(entry.Target, entry.Generation), cold, relations) is { } kind && !kinds.Contains(kind)) kinds.Add(kind);
         }
 
-        return new Danger(enemies, friends, hunted, enemies > 0 ? sum / enemies : default, kinds, dark);
+        // Asked only with an enemy about: the titles come from another mod, at a cost.
+        beside.Sort();
+        string? steadying = enemies == 0 ? null : beside.Select(b => table.Cold(b.Slot)!).FirstOrDefault(WastelandLink.Renowned)?.Name;
+        return new Danger(enemies, friends, hunted, enemies > 0 ? sum / enemies : default, kinds, dark) { Steadying = steadying };
     }
 }

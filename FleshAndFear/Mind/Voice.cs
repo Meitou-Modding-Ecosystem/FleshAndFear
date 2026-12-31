@@ -18,6 +18,8 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
 
     static readonly string[] Dreading = ["Not the {0} again...", "{0}. I remember what they did.", "Keep the {0} away from me."];
 
+    static readonly string[] Steadied = ["{0}'s with us. Breathe.", "Stay close to {0} and we live.", "They don't know who they're facing. {0} is here."];
+
     static readonly string[] Overcoming = ["That's the last time I fear the {0}.", "So the {0} can bleed.", "I'm not afraid of you anymore."];
 
     /// <summary>
@@ -63,6 +65,22 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// Someone sees a kind it fears.
     /// </summary>
     public void Dread(World world, CharacterId who, string kind, bool one = false) => Say(world, who, one ? DreadingOne : Dreading, kind, always: false, small: true);
+
+    /// <summary>
+    /// How long someone does not name again who steadies it: about six game hours.
+    /// </summary>
+    const long SteadyAgain = 20000;
+
+    readonly Dictionary<CharacterId, long> _steadied = [];
+
+    /// <summary>
+    /// Someone in danger takes heart from <paramref name="name"/> beside it.
+    /// </summary>
+    public void Steady(World world, CharacterId who, string name)
+    {
+        if (_steadied.TryGetValue(who, out long last) && world.Tick - last < SteadyAgain || Busy(world, who)) return;
+        if (Say(world, who, Steadied, name, always: false, small: true)) _steadied[who] = world.Tick;
+    }
 
     /// <summary>
     /// Someone beat a fear.
@@ -370,23 +388,27 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         if (slots.Count > 0) Say(world, slots.Cast<int?>().FirstOrDefault(slot => !Busy(world, world.Characters.IdOf(slot!.Value))) ?? slots[0], topic);
     }
 
-    void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)
+    /// <summary>
+    /// Whether the line was said.
+    /// </summary>
+    bool Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)
     {
-        if (settings is { SpokenLines: false }) return;
-        if (small && Busy(world, who)) return;
-        if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return;
-        if (!always && !answer && _passes.TryGetValue(who, out long until) && world.Tick < until) return;
+        if (settings is { SpokenLines: false }) return false;
+        if (small && Busy(world, who)) return false;
+        if (!always && _last.TryGetValue(who, out long last) && world.Tick - last < Quiet) return false;
+        if (!always && !answer && _passes.TryGetValue(who, out long until) && world.Tick < until) return false;
 
         if (!Crowd.Of(world).Hears(world, who.Slot, lines, answer ? Crowd.Weight.Answer : small || !always ? Crowd.Weight.Small : Crowd.Weight.Urgent))
         {
             // Lets the moment pass instead of waiting for room, and not all until the same tick, or the same few would speak each time.
             if (!always) _passes[who] = world.Tick + Quiet + (who.Slot * 397L + world.Tick) % Quiet;
-            return;
+            return false;
         }
 
         _last[who] = world.Tick;
         int pick = (int)((ulong)(world.Tick + (line ?? who.Slot)) % (ulong)lines.Length);
         world.Bark(who, string.Format(System.Globalization.CultureInfo.InvariantCulture, lines[pick], kind));
+        return true;
     }
 
     /// <summary>

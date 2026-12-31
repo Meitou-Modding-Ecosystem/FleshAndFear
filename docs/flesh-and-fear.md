@@ -172,6 +172,14 @@ in the same place; not animals.
 [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) keeps these opinions (`RecordEventByName`) and shapes them by personality. Without it only the
 line remains: this mod has no reputation of its own, and nothing here enters the save.
 
+### Beside a known fighter
+
+With [The Wasteland Remembers](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers) (its interface from version 10 on, `TitlesOf`), enemies
+frighten someone 30 % less while a standing companion within 300 holds a title of its own as a fighter (`Mind/WastelandLink.cs`): the Hard Hand, Bonepicker,
+the Long Shadow, the Fist, the Breaker, the Veteran, the Old Hand, Old Brawler, Hard to Kill, the Unburied, Last One Standing or Champion-Breaker. Titles of
+cruelty, trade and travel do not count, nor the whole squad's. Someone in danger says so by name, at most once in six hours. The fighter is not steadied by
+its own title. Several do not add up, and a wound or a friend's fall frightens as before.
+
 ## Spoken lines
 
 People say over their heads what they fear and feel (`Mind/Voice.cs`); *Spoken lines* in the settings turns all of it off. A crowd shares its room
@@ -295,6 +303,7 @@ The ids of the status effects (`fleshandfear.<effect>`) stay as they are, as oth
 
 **[The Wasteland Remembers](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers)** (optional): while a rival, a bounty crew or a reprisal is out
 after the squad, stress wears off half as fast (`Mind/WastelandLink.cs`). It does not say which clan is hunted, so with several clans in a game this is off.
+Its titles steady the companions of a known fighter (*Standing*).
 
 **[Excavation](https://github.com/Meitou-Modding-Ecosystem/kenshi-excavation)** (optional, `Weather/Caves.cs`): its caves shelter, even out heat and cold, and are dark; NPCs shelter in its
 towns and in caves nobody holds (`ExcavationApi.Caves`). Whoever swings the pickaxe there

@@ -13,11 +13,19 @@ namespace FleshAndFear.Show;
 /// <paramref name="Canteen"/> how much its canteens hold (null: it has none) and <paramref name="Foul"/> whether that is foul;
 /// <paramref name="Frozen"/> and <paramref name="Dead"/> are its limbs lost to the cold, a bit each (<see cref="Weather.Frost"/>), and
 /// <paramref name="Cover"/> how far that shows on each (<see cref="Weather.Frost.Cover"/>). <paramref name="Moods"/> are
-/// its moods in the order of <see cref="Mind.Moods"/>.
+/// its moods in the order of <see cref="Mind.Moods"/>; the rest is what the cold left in it (<see cref="Weather.ColdLife"/>), the fear in percent, and how out of
+/// breath it is (<see cref="Strain.StrainSystem"/>), for the ears. <paramref name="Machine"/>: a robot's, with its own heat alone.
 /// </summary>
 public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, string Fears = "", Trend Trend = Trend.Steady, bool Wet = false,
-    int? Canteen = null, bool Foul = false, byte Frozen = 0, byte Dead = 0, Vector4 Cover = default, Vector3 Moods = default)
+    int? Canteen = null, bool Foul = false, byte Frozen = 0, byte Dead = 0, Vector4 Cover = default, Vector3 Moods = default,
+    byte ColdStage = 0, bool ColdWorn = false, byte ColdFear = 0, byte Winded = 0, bool Machine = false)
 {
+    /// <summary>
+    /// The reading of a robot, which has no needs but heats when it is hunted, hunts or fights: 0 at rest to 100 (<see cref="Strain.Exhaustion"/>).
+    /// </summary>
+    public static NeedsReading OfMachine(Strain.Effort? effort) => new(null, effort is null ? 0 : (int)(100 - effort.Left), null,
+        Trend: effort is null or { Left: >= 100 } ? Trend.Steady : effort.Spending ? Trend.Warming : Trend.Cooling, Machine: true);
+
     /// <summary>
     /// The reading of <paramref name="person"/>. Water is rounded up, so 0 means none is left.
     /// </summary>
@@ -32,8 +40,10 @@ public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, s
             ? (int)MathF.Ceiling(WaterItems.Canteens(inventory).Sum(WaterItems.Left)) : null,
         settings.Thirst && inventory is not null && WaterItems.Canteens(inventory).Any(WaterItems.Dirty),
         Weather.Frost.Mask(person.Frozen), Weather.Frost.Mask(person.Dead),
-        settings.Temperature ? new Vector4(Shown(person, 0), Shown(person, 1), Shown(person, 2), Shown(person, 3)) : default,
-        settings.HasMoods ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default);
+        settings is { Temperature: true, Deadly: true } ? new Vector4(Shown(person, 0), Shown(person, 1), Shown(person, 2), Shown(person, 3)) : default,
+        settings.HasMoods ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default,
+        settings.HasColdLife ? (byte)Weather.ColdLife.Stage(person.ColdDays) : (byte)0, person.ColdWorn >= Weather.ColdLife.Worn, (byte)MathF.Ceiling(100 * person.ColdFear),
+        settings.Breath ? (byte)person.Winded : (byte)0);
 
     /// <summary>
     /// A limb's cover in hundredths, as it crosses the network.
@@ -79,6 +89,11 @@ public enum Trend : byte
 public sealed record NeedsView(IReadOnlyDictionary<CharacterId, NeedsReading> Readings)
 {
     /// <summary>
+    /// The latest flashes of burning gas.
+    /// </summary>
+    public IReadOnlyList<Weather.Flash> Flashes { get; init; } = [];
+
+    /// <summary>
     /// The reading of <paramref name="who"/> in <paramref name="snapshot"/>, or null for someone without needs.
     /// </summary>
     public static NeedsReading? Of(WorldSnapshot? snapshot, CharacterId who) =>
@@ -87,7 +102,7 @@ public sealed record NeedsView(IReadOnlyDictionary<CharacterId, NeedsReading> Re
 
 /// <summary>
 /// Writes <see cref="NeedsView"/> for a joined player's game and reads it back there: each need in one byte, then the fears, the trend, the wetness, the canteen,
-/// the limbs and the moods.
+/// the limbs and the moods; last the flashes.
 /// </summary>
 public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
 {
@@ -120,6 +135,20 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             writer.Write(reading.Dead);
             for (int limb = 0; limb < Weather.Frost.Limbs; limb++) writer.Write((sbyte)MathF.Round(100 * reading.Cover[limb]));
             for (int mood = 0; mood < Mind.Moods.Count; mood++) writer.Write((byte)reading.Moods[mood]);
+            writer.Write(reading.ColdStage);
+            writer.Write(reading.ColdWorn);
+            writer.Write(reading.ColdFear);
+            writer.Write(reading.Winded);
+            writer.Write(reading.Machine);
+        }
+
+        writer.Write((byte)Math.Min(extra.Flashes.Count, byte.MaxValue));
+        foreach (var (tick, at) in extra.Flashes.Take(byte.MaxValue))
+        {
+            writer.Write(tick);
+            writer.Write(at.X);
+            writer.Write(at.Y);
+            writer.Write(at.Z);
         }
     }
 
@@ -133,10 +162,12 @@ public sealed class NeedsViewCodec : ISnapshotExtraCodec<NeedsView>
             readings[who] = new NeedsReading(Need(reader), Need(reader), Need(reader), reader.ReadString(), (Trend)reader.ReadByte(), reader.ReadBoolean(),
                 reader.ReadInt32() is var canteen and >= 0 ? canteen : null, reader.ReadBoolean(), reader.ReadByte(), reader.ReadByte(),
                 new Vector4(reader.ReadSByte(), reader.ReadSByte(), reader.ReadSByte(), reader.ReadSByte()) / 100,
-                new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()));
+                new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()), reader.ReadByte(), reader.ReadBoolean(), reader.ReadByte(), reader.ReadByte(), reader.ReadBoolean());
         }
 
-        return new NeedsView(readings);
+        var flashes = new Weather.Flash[reader.ReadByte()];
+        for (int k = 0; k < flashes.Length; k++) flashes[k] = new(reader.ReadInt64(), new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()));
+        return new NeedsView(readings) { Flashes = flashes };
     }
 
     /// <summary>

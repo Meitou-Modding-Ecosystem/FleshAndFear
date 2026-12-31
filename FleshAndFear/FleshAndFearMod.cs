@@ -4,6 +4,7 @@ using FleshAndFear.Mind;
 using FleshAndFear.Needs;
 using FleshAndFear.Show;
 using FleshAndFear.Sound;
+using FleshAndFear.Strain;
 using FleshAndFear.Water;
 using FleshAndFear.Weather;
 using GutenStructure.WhatsNew;
@@ -33,6 +34,16 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
     /// The name of the system of NPCs who witness what the players' people do.
     /// </summary>
     public const string WitnessesName = "fleshandfear-witnesses";
+
+    /// <summary>
+    /// The name of the system of everyone's breath.
+    /// </summary>
+    public const string BreathName = "fleshandfear-breath";
+
+    /// <summary>
+    /// The name of the system of NPCs who get out of the weather.
+    /// </summary>
+    public const string RefugeName = "fleshandfear-refuge";
 
     /// <summary>
     /// Adds the canteen, the tea and the cloth, and puts them in the shops.
@@ -66,12 +77,14 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
         context.RegisterCommand(CareCodec.Name, new CareCodec(), NeedsSystem.Allows);
         var gauges = new GaugeRow(context.Folder);
         context.AddUi(gauges);
-        context.AddFrame(frame => gauges.View = frame.Snapshot.Extra<NeedsView>());
+        var flashes = new FlashLook(context);
+        context.AddFrame(frame => flashes.Show(gauges.View = frame.Snapshot.Extra<NeedsView>()));
         GaugeRow.AddDock(context.MeitouUi);
-        FrostLook.Add(context);
         context.AddFrame(new BodySounds(context, settings).Frame);
         context.AddSystem(SystemName, build => new NeedsSystem(settings, build.Data), SystemAnchor.End);
         context.AddSystem(WitnessesName, build => new Witnesses(settings, build.Data?.Relations), SystemAnchor.End);
+        context.AddSystem(BreathName, build => new StrainSystem(settings, build.Data), SystemAnchor.End);
+        context.AddSystem(RefugeName, build => new Refuges(settings, build.Data), SystemAnchor.End);
         context.AddSystem("fleshandfear-stock", build => new CanteenStock(build.Data), SystemAnchor.End);
     }
 }

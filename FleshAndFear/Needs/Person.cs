@@ -81,6 +81,11 @@ public sealed class Person
     public bool WasDown { get; set; }
 
     /// <summary>
+    /// Whether the log told of this spell of collapses already (<see cref="Journal"/>). Changes nothing else, so not saved.
+    /// </summary>
+    public bool Told { get; set; }
+
+    /// <summary>
     /// Whether it runs in panic (<see cref="Panic"/>), and for how many seconds.
     /// </summary>
     public bool Panicking { get; set; }
@@ -128,6 +133,57 @@ public sealed class Person
     /// The slow moods, 0 to 100 each (<see cref="Mind.Moods"/>).
     /// </summary>
     public float[] Moods { get; } = new float[Mind.Moods.Count];
+
+    /// <summary>
+    /// How out of breath it is, 0 to 100, for the ears only: kept, saved and hashed by <see cref="Strain.StrainSystem"/>.
+    /// </summary>
+    public float Winded { get; set; }
+
+    /// <summary>
+    /// The days of cold it lived and learned from (<see cref="Weather.ColdLife"/>), the most it ever had, and how much of a day it can still learn now.
+    /// </summary>
+    public float ColdDays { get; set; }
+
+    /// <inheritdoc cref="ColdDays"/>
+    public float ColdBest { get; set; }
+
+    /// <inheritdoc cref="ColdDays"/>
+    public float ColdRoom { get; set; } = 1;
+
+    /// <summary>
+    /// The hours since the cold, those of the cold spell it is in, those of it in company, the worst temperature of it, and whether someone comforted it.
+    /// </summary>
+    public float ColdAway { get; set; }
+
+    /// <inheritdoc cref="ColdAway"/>
+    public float ColdSpell { get; set; }
+
+    /// <inheritdoc cref="ColdAway"/>
+    public float ColdCompany { get; set; }
+
+    /// <inheritdoc cref="ColdAway"/>
+    public float ColdWorst { get; set; }
+
+    /// <inheritdoc cref="ColdAway"/>
+    public bool ColdComforted { get; set; }
+
+    /// <summary>
+    /// How worn down by the cold it is, 0 to 1, and how much it fears it, 0 to 1.
+    /// </summary>
+    public float ColdWorn { get; set; }
+
+    /// <inheritdoc cref="ColdWorn"/>
+    public float ColdFear { get; set; }
+
+    /// <summary>
+    /// What the cold left in it, as saved and hashed.
+    /// </summary>
+    public float[] ColdLife
+    {
+        get => [ColdDays, ColdBest, ColdRoom, ColdAway, ColdSpell, ColdCompany, ColdWorst, ColdComforted ? 1 : 0, ColdWorn, ColdFear];
+        set => (ColdDays, ColdBest, ColdRoom, ColdAway, ColdSpell, ColdCompany, ColdWorst, ColdComforted, ColdWorn, ColdFear) =
+            (value[0], value[1], value[2], value[3], value[4], value[5], value[6], value[7] > 0, value[8], value[9]);
+    }
 
     /// <summary>
     /// The memory of <paramref name="kind"/>, made the first time.

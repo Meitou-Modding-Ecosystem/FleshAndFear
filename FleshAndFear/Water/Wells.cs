@@ -27,19 +27,30 @@ public sealed class Wells(PopulationData data)
     /// <summary>
     /// Whether a well stands within reach of <paramref name="at"/>.
     /// </summary>
-    public bool Near(World world, Vector3 at)
+    public bool Near(World world, Vector3 at) => Nearest(world, at, Reach) is not null;
+
+    /// <summary>
+    /// The nearest well within <paramref name="reach"/> of <paramref name="at"/>.
+    /// </summary>
+    public Vector3? Nearest(World world, Vector3 at, float reach)
     {
+        Vector3? nearest = null;
         foreach (var site in world.Buildings.All)
-            if (site is { Complete: true, Destroyed: false, Ruined: false } && Close(site.Position, at, Reach) && MakesWater(site.Record)) return true;
+            if (site is { Complete: true, Destroyed: false, Ruined: false } && Close(site.Position, at, reach) && MakesWater(site.Record)) Take(site.Position);
 
         foreach (var town in data.Sites)
         {
             if (!Close(town.Position, at, TownReach)) continue;
             foreach (var building in town.Buildings)
-                if (Close(building.Position, at, Reach) && MakesWater(building.BuildingId)) return true;
+                if (Close(building.Position, at, reach) && MakesWater(building.BuildingId)) Take(building.Position);
         }
 
-        return false;
+        return nearest;
+
+        void Take(Vector3 well)
+        {
+            if (nearest is not { } best || Vector3.Distance(well, at) < Vector3.Distance(best, at)) nearest = well;
+        }
     }
 
     /// <summary>

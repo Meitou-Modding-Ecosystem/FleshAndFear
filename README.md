@@ -11,23 +11,27 @@ A survival mod for Kenshi where body and mind weigh the same. The world can kill
 
 ## The body
 
-- **Thirst.** Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire.
+- **Thirst.** Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire. With nothing to drink, people walk to a well near them by themselves.
 - **Cold and heat.** Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
-- **Frozen limbs.** Ice climbs an arm or a leg little by little. It may thaw. It may die, and then someone has to cut it off.
+- **Frozen limbs.** The cold takes an arm or a leg little by little, and icons, words and a message warn you. It may thaw. It may die, and then someone has to cut it off.
 - **Small comforts.** Hot tea by the fire, a wet cloth round the neck.
 
 | | |
 | --- | --- |
-| ![Three people with frozen arms and legs](docs/images/frozen.jpg) | ![The canteen worn on the hip](docs/images/canteen.jpg) |
-| Ice grows on frozen arms and legs | The canteen is worn, and seen |
-| ![The menu to amputate a dead arm](docs/images/amputate.jpg) | ![Tea and a cooling cloth in the inventory](docs/images/tea-and-cloth.jpg) |
-| A dead limb has to go | Tea against the cold, a wet cloth against the heat |
+| ![A frozen leg: the person says so, a message names it and a foot icon fills](docs/images/frozen.jpg) | ![The canteen worn on the hip](docs/images/canteen.jpg) |
+| Told at once when a limb freezes | The canteen is worn, and seen |
+| ![Tea and a cooling cloth in the inventory](docs/images/tea-and-cloth.jpg) | |
+| Tea against the cold, a wet cloth against the heat | |
 
 ## The mind
 
 - **Stress** from fights, darkness, thirst, bodies and being chased. Too much of it, with an enemy near, and a person **panics** and runs.
 - **Memory.** People remember what beat them and who killed their friends. They fear it, or learn to hunt it.
 - **Moods** that take days to build and may add up: confident, anxious, gloomy.
+- **Breath.** Fleeing, chasing and fighting wear everyone out, friend or foe; robots overheat instead. Travel in peace is free.
+- **People and the weather.** Townspeople run from acid, dust, poison gas and flames, gather at fires, look for shade and keep to the light. With Excavation, caves shelter them too.
+- **Gas burns.** Light a campfire in poison gas and it goes up in a flash that burns everybody near, friend and foe.
+- **Life in the cold.** People get used to the cold they live through and learn to light a fire in a storm. Too much of it, without rest, leaves a fear that friends help end.
 - **Witnesses.** NPCs who see you beat down or kill someone run, back off, follow you or go to the body, each by their nature, and remember it for days.
   With [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) installed, its personalities decide who does what.
 - **Care.** Comfort a companion who is breaking down, or hold water to the mouth of one who has collapsed.
@@ -63,7 +67,6 @@ It works in single player and on a server with several players.
 
 - Only the players' own characters have needs. NPCs react to what they see, but do not thirst, freeze or panic yet.
 - No animations of its own yet. [Fourteen are wanted](docs/flesh-and-fear-animations.md), each with a folder and a short brief ready.
-- Not tried together with Excavation yet.
 
 ## Helping
 

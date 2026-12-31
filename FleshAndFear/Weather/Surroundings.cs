@@ -26,6 +26,29 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
     public bool Well { get; init; }
 
     /// <summary>
+    /// How hard a dust storm blows here (0 to 1).
+    /// </summary>
+    public float Dust { get; init; }
+
+    /// <summary>
+    /// How near poison gas and flames are: 1 in them, 0 out of their way (<see cref="Hazards.At"/>).
+    /// </summary>
+    public float Gas { get; init; }
+
+    /// <inheritdoc cref="Gas"/>
+    public float Flames { get; init; }
+
+    /// <summary>
+    /// How deep under the rock it is, 0 at a cave's entrance or not in one, to 1 (<see cref="Caves"/>).
+    /// </summary>
+    public float Deep { get; init; }
+
+    /// <summary>
+    /// Whether it is in a cave at all.
+    /// </summary>
+    public bool Cave { get; init; }
+
+    /// <summary>
     /// Whether it lies in a bed.
     /// </summary>
     public bool Bed { get; init; }
@@ -41,14 +64,15 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
     const float Gale = 100;
 
     /// <summary>
-    /// What is around the character in <paramref name="slot"/>.
+    /// What is around the character in <paramref name="slot"/>, or would be if it stood <paramref name="outside"/>.
     /// </summary>
-    public static Surroundings Look(World world, int slot, PopulationData? data, Fires? fires, Wells? wells = null)
+    public static Surroundings Look(World world, int slot, PopulationData? data, Fires? fires, Wells? wells = null, bool outside = false)
     {
         var table = world.Characters;
         var at = table.Next[slot].Position;
         float hour = (float)(((world.GameHours % 24) + 24) % 24);
-        bool roofed = world.Sight.Inside(slot) || Covered(world, at);
+        var over = outside ? null : Covers(world, at);
+        bool roofed = !outside && (world.Sight.Inside(slot) || over is not null);
         var region = world.Weather?.At(at.X, at.Z);
         var weather = roofed ? null : region;
 
@@ -62,8 +86,13 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
             fires?.Near(world, slot) ?? 0)
         {
             AcidRain = weather?.Affect == WeatherAffecting.Acid,
+            Dust = weather?.Affect == WeatherAffecting.DustStorm ? Math.Clamp(weather.Value.Strength, 0, 1) : 0,
+            Gas = roofed ? 0 : Hazards.At(world, at, WeatherAffecting.Gas),
+            Flames = roofed ? 0 : Hazards.At(world, at, WeatherAffecting.Burning),
             AcidWater = region?.AcidicWater > 0,
             Well = wells?.Near(world, at) == true,
+            Cave = over is not null && Caves.Is(over),
+            Deep = over is null ? 0 : Caves.Depth(world, at, over),
             Bed = table.Cold(slot)!.InSomething == HeldState.Bed,
         };
     }
@@ -81,15 +110,15 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
     }
 
     /// <summary>
-    /// Whether another mod shelters the place (a cave, a tent). A source that throws shelters nothing, as for the game's own weather.
+    /// What of another mod shelters the place (a cave, a tent). A source that throws shelters nothing, as for the game's own weather.
     /// </summary>
-    static bool Covered(World world, Vector3 at)
+    internal static IShelterSource? Covers(World world, Vector3 at)
     {
         foreach (var source in world.SystemsOf<IShelterSource>())
         {
             try
             {
-                if (source.ShelterAt(world, new ShelterAsk(world.Tick, at)) != Shelter.None) return true;
+                if (source.ShelterAt(world, new ShelterAsk(world.Tick, at)) != Shelter.None) return source;
             }
             catch (Exception)
             {
@@ -97,7 +126,7 @@ public readonly record struct Surroundings(float Air, float Rain, float Wind, in
             }
         }
 
-        return false;
+        return null;
     }
 
     /// <summary>

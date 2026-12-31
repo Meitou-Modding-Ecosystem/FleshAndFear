@@ -9,9 +9,9 @@ namespace FleshAndFear.Sound;
 public readonly record struct Breath(float Effort, float Shiver)
 {
     /// <summary>
-    /// From where each need is heard: stress, anxiety, heat and cold (<see cref="Feelings"/> has a word for each from about there).
+    /// From where each need is heard: stress, anxiety, heat, cold and lost breath (<see cref="Feelings"/> has a word for each from about there).
     /// </summary>
-    const float StressFrom = 40, AnxietyFrom = 30, HotFrom = 40, ColdFrom = 40;
+    const float StressFrom = 40, AnxietyFrom = 30, HotFrom = 40, ColdFrom = 40, WindedFrom = 30;
 
     /// <summary>
     /// The most anxiety or heat alone does, what a second cause adds, and the breath of someone who only shivers.
@@ -24,14 +24,17 @@ public readonly record struct Breath(float Effort, float Shiver)
     public bool Heard => Effort > 0 || Shiver > 0;
 
     /// <summary>
-    /// How the person of <paramref name="reading"/> sounds: calm people are silent.
+    /// How the person of <paramref name="reading"/> sounds: calm people are silent, and robots do not breathe.
     /// </summary>
     public static Breath Of(in NeedsReading reading)
     {
+        if (reading.Machine) return default;
+
         float stress = Past(reading.Stress ?? 0, StressFrom), anxiety = AnxietyShare * Past(reading.Moods[Mind.Moods.Anxiety], AnxietyFrom);
         float hot = HeatShare * Past(reading.Heat ?? 0, HotFrom), shiver = Past(-(reading.Heat ?? 0), ColdFrom);
-        float most = MathF.Max(MathF.Max(stress, anxiety), MathF.Max(hot, shiver > 0 ? ColdBreath : 0));
-        float rest = stress + anxiety + hot - MathF.Max(MathF.Max(stress, anxiety), hot);
+        float winded = Past(reading.Winded, WindedFrom);
+        float loudest = MathF.Max(MathF.Max(stress, anxiety), MathF.Max(hot, winded)), most = MathF.Max(loudest, shiver > 0 ? ColdBreath : 0);
+        float rest = stress + anxiety + hot + winded - loudest;
         return new Breath(MathF.Min(most + Together * rest, 1), shiver);
     }
 

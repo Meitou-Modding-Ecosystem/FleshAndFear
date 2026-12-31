@@ -1,16 +1,10 @@
 {
   "id": "fleshandfear",
-  "version": "0.3.1",
+  "version": "0.8.0",
   "apiVersion": 9,
   "gameVersion": ">=0.57.0",
   "assemblies": [
     "FleshAndFear.dll"
   ],
-  "entry": "FleshAndFear.FleshAndFearMod",
-  "dependencies": [
-    { "id": "living_voices", "optional": true }
-  ],
-  "characterSurface": {
-    "file": "items/shaders/frost.glsl"
-  }
+  "entry": "FleshAndFear.FleshAndFearMod"
 }

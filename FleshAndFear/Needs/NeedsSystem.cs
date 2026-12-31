@@ -1,7 +1,9 @@
+using System.Numerics;
 using FleshAndFear.Animations;
 using FleshAndFear.Effects;
 using FleshAndFear.Mind;
 using FleshAndFear.Show;
+using FleshAndFear.Strain;
 using FleshAndFear.Water;
 using FleshAndFear.Weather;
 using Meitou.Data.Gameplay;
@@ -10,6 +12,7 @@ using Meitou.Simulation;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
+using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Locks;
@@ -40,7 +43,11 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
     readonly Thirst _thirst;
 
+    readonly WellTrips _trips;
+
     readonly Care _care;
+
+    readonly Kindling _kindling;
 
     readonly PopulationData? _data;
 
@@ -54,7 +61,8 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     readonly Func<bool> _underway;
 
     public NeedsSystem(FleshAndFearSettings settings, PopulationData? data = null, Func<World, int, Danger>? look = null,
-        Func<World, int, Surroundings>? feel = null, Func<bool>? hunted = null)
+        Func<World, int, Surroundings>? feel = null, Func<bool>? hunted = null,
+        Func<BuildSite, bool>? isFire = null, Func<World, Vector3, float, Vector3?>? well = null)
     {
         _settings = settings;
         _data = data;
@@ -68,7 +76,16 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         _nerves = new Nerves(settings, Book, relations);
         _panic = new Panic(Book);
         _thirst = new Thirst(settings, Book, _voice);
+        _trips = new WellTrips(well ?? ((world, at, reach) => wells?.Nearest(world, at, reach)));
         _care = new Care(settings, Book, _voice, _thirst, _panic);
+        Flashes = new Flashes(settings, Book, _nerves.Frighten);
+        _kindling = new Kindling(Book, _voice, isFire ?? (site => fires?.IsFire(site) == true), _feel, (world, at) =>
+        {
+            if (!Flashes.Lit(world, at)) return false;
+            // Seen at once, not with the next update.
+            _view = null;
+            return true;
+        });
     }
 
     /// <summary>
@@ -82,9 +99,19 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     public const float FaintSeconds = 30;
 
     /// <summary>
+    /// The gas that went up.
+    /// </summary>
+    public Flashes Flashes { get; }
+
+    /// <summary>
     /// Everyone's needs.
     /// </summary>
     public PeopleBook Book { get; } = new();
+
+    /// <summary>
+    /// Who is walking to a well.
+    /// </summary>
+    public WellTrips Trips => _trips;
 
     /// <summary>
     /// The last view published; null once an update changed the needs.
@@ -94,6 +121,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     public void SlowWorld(World world)
     {
         _panic.Tick();
+        if (_settings.HasColdLife) _kindling.Update(world);
         if (world.Tick % UpdateTicks != 0) return;
 
         float hours = (float)(UpdateTicks * world.TickSeconds / World.SecondsPerGameHour);
@@ -120,13 +148,21 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     {
         var readings = new Dictionary<CharacterId, NeedsReading>();
         var table = world.Characters;
+        var strain = world.SystemOf<StrainSystem>();
         for (int slot = 0; slot < table.Next.Length; slot++)
         {
-            if (!table.Next[slot].Alive || table.Cold(slot) is not { Medical.Dead: false } cold || !HasNeeds(cold)) continue;
+            if (!table.Next[slot].Alive || table.Cold(slot) is not { Medical.Dead: false } cold) continue;
+            if (_settings.Breath && cold is { IsPlayer: true, Race.IsRobot: true })
+            {
+                readings[table.IdOf(slot)] = NeedsReading.OfMachine(strain?.Find(cold.LastingId));
+                continue;
+            }
+
+            if (!HasNeeds(cold)) continue;
             if (Book.Find(cold.LastingId) is { } person) readings[table.IdOf(slot)] = NeedsReading.Of(person, _settings, cold.Inventory);
         }
 
-        return new NeedsView(readings);
+        return new NeedsView(readings) { Flashes = Flashes.Latest(world) };
     }
 
     /// <summary>
@@ -155,21 +191,34 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         var danger = _look(world, slot);
         var around = _feel(world, slot);
         var exertion = Exertions.Of(cold, hot.Velocity);
+        if (exertion == Exertion.Light && Digging.Is(world, slot, cold)) exertion = Exertion.Digging;
         float heat = person.Heat, wet = person.Wet;
-        if (_settings.Temperature) Expose(person, cold, around, exertion, hours);
+        if (_settings.Temperature) Expose(person, cold, around, exertion, hours, _settings.HasColdLife);
         else (person.Around, person.Wet) = (0, 0);
         Rates.Pass(person, _settings, hours, exertion, medical.Bleeding > 0, person.Around,
             Nerves.CalmingOf(danger, cold.InCombat, cold.InSomething == HeldState.Bed, around.Fire > 0) * Moods.Calm(person) * (_hunted ? WastelandLink.HuntedCalm : 1));
         Feel(world, slot, person, hours, medical, around, danger);
         if (person.Heat <= -Rates.Extreme) Body.Frostbite(medical, hours * _settings.Speed);
+        byte frozenBefore = Frost.Mask(person.Frozen), deadBefore = Frost.Mask(person.Dead);
         // Losing limbs is for the paces that kill.
         var limbs = _settings is { Temperature: true, Deadly: true }
             ? Frost.Update(world, cold.LastingId.Value, person, medical, Clothing.Of(cold).Covered, hours * _settings.Speed) : null;
         if (!_settings.Temperature || !_settings.Deadly) Frost.Clear(person);
-        if (limbs == Voice.Topic.LimbDead) Moods.Maim(person);
+        if (cold.IsPlayer)
+            foreach (string notice in Frost.Notices(cold.Name, frozenBefore, Frost.Mask(person.Frozen), deadBefore, Frost.Mask(person.Dead))) world.PostAbout(cold, notice);
+        if (limbs == Voice.Topic.LimbDead)
+        {
+            Moods.Maim(person);
+            Journal.Note(world, cold, person, _settings, "has a limb killed by the cold");
+        }
+
+        if (_settings.HasColdLife) Live(world, slot, cold, person, around, danger, hours, limbs);
+        else ColdLife.Calm(person);
         if (limbs is { } news && !medical.Unconscious) _voice.Say(world, slot, news);
 
-        if (_settings.Thirst) _thirst.Update(world, slot, cold, person, around, danger.Any, hours);
+        bool sick = person.SickHours > 0;
+        if (_settings.Thirst) _thirst.Update(world, slot, cold, person, around, danger.Any, hours, _trips.Update(world, slot, cold, person, danger.Any));
+        if (!sick && person.SickHours > 0) Journal.Note(world, cold, person, _settings, "is ill from foul water");
 
         person.DrunkHours = MathF.Max(person.DrunkHours - hours, 0);
         person.ComfortHours = MathF.Max(person.ComfortHours - hours, 0);
@@ -182,10 +231,12 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (down && !person.WasDown) _nerves.Fell(world, slot, person, died: false);
         person.WasDown = down;
         float seconds = (float)(UpdateTicks * world.TickSeconds);
+        if (!down && around.Cave && danger.Dark && around.Fire <= 0 && !around.Bed) _nerves.Buried(person, danger.Friends > 0, hours);
         if (!down && _nerves.Feel(person, danger, seconds, hours, cold.InCombat) is { } feared) _voice.Dread(world, who, feared.Name, feared.IsOne);
         if (_panic.Update(world, slot, cold, person, danger, seconds))
         {
             Moods.Panicked(person);
+            Journal.Note(world, cold, person, _settings, "panics");
             _voice.Panic(world, who);
             FleshAndFearApi.Tell(world, who, FleshAndFearApi.Panicked);
         }
@@ -195,11 +246,19 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
         if (_settings.Deadly && (Rates.Fatal(person) || Frost.Rot(person) >= Frost.KillsAfter))
         {
-            FleshAndFearApi.Tell(world, who, CauseOf(person));
+            string cause = CauseOf(person);
+            Journal.Note(world, cold, person, _settings, cause);
+            FleshAndFearApi.Tell(world, who, cause);
             medical.Kill();
         }
-        else if (Rates.Down(person) && !medical.Incapacitated) Faint(table, slot, medical);
-        Crust.Show(cold, person);
+        else if (Rates.Down(person) && !medical.Incapacitated)
+        {
+            if (!person.Told) Journal.Note(world, cold, person, _settings, "collapses");
+            person.Told = true;
+            Faint(table, slot, medical);
+        }
+
+        if (person is { DryHours: 0, ExtremeHours: 0 }) person.Told = false;
         NeedEffects.Show(world, who, person);
     }
 
@@ -234,6 +293,20 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     }
 
     /// <summary>
+    /// Lets the cold teach the person or wear it down (<see cref="ColdLife"/>); without stress nothing leaves a fear.
+    /// </summary>
+    void Live(World world, int slot, CharacterCold cold, Person person, in Surroundings around, Danger danger, float hours, Voice.Topic? limbs)
+    {
+        bool company = danger.Friends > 0;
+        float toll = _settings.Stress && person.Heat <= ColdLife.WearsAt
+            ? _settings.Speed * ColdLife.Toll(person, company, Temper.Of(world, cold).Bold) : 0;
+        if (_settings.Stress && limbs == Voice.Topic.LimbDead) ColdLife.Maim(person);
+        var news = ColdLife.Pass(person, hours, around.Bed || around.Fire > 0, company, toll);
+        if (!_settings.Stress) ColdLife.Calm(person);
+        if (news is { } topic && limbs is null && !cold.Medical!.Unconscious && !danger.Any) _voice.Say(world, slot, topic);
+    }
+
+    /// <summary>
     /// Moves the person's moods; it says so when one takes hold.
     /// </summary>
     void Feel(World world, int slot, Person person, float hours, MedicalState medical, in Surroundings around, Danger danger)
@@ -249,11 +322,12 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// <summary>
     /// Wets or dries the person and finds the temperature its surroundings pull it to.
     /// </summary>
-    static void Expose(Person person, CharacterCold cold, in Surroundings around, Exertion exertion, float hours)
+    static void Expose(Person person, CharacterCold cold, in Surroundings around, Exertion exertion, float hours, bool hardened)
     {
         var worn = Clothing.Of(cold);
         person.Wet = Body.Wet(person.Wet, around, worn, hours);
-        person.Around = Remedies.Ease(person, Body.Pull(around, worn, person.Wet, exertion, cold.Race));
+        float pull = Body.Pull(around, worn, person.Wet, exertion, cold.Race);
+        person.Around = Remedies.Ease(person, hardened && pull < 0 ? pull * ColdLife.Felt(person) : pull);
     }
 
     /// <summary>
@@ -383,10 +457,10 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// <summary>
     /// Knocks the character out where it stands.
     /// </summary>
-    static void Faint(CharacterTable table, int slot, MedicalState medical)
+    internal static void Faint(CharacterTable table, int slot, MedicalState medical, float seconds = FaintSeconds)
     {
         var knocks = new List<MedicalEvent>();
-        medical.KnockOut(FaintSeconds, knocks);
+        medical.KnockOut(seconds, knocks);
         if (knocks.Count == 0) return;
 
         TaskStart.Stand(table, slot);
@@ -403,6 +477,9 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     public void Read(Stream stream)
     {
         Book.Read(stream);
+        _kindling.Clear();
+        _trips.Clear();
+        Flashes.Clear();
         _view = null;
     }
 
@@ -410,5 +487,6 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     {
         Book.Hash(ref hasher);
         _care.Hash(ref hasher);
+        _trips.Hash(ref hasher);
     }
 }

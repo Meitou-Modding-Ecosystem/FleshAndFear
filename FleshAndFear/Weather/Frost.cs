@@ -48,17 +48,17 @@ public static class Frost
     public static float DeathChance(float hours) => MathF.Min(DeadAtOnce + DeadAnHour * hours, DeadAtMost);
 
     /// <summary>
-    /// The cold from which frost shows on the hands and feet, before anything freezes; and the hours ice and rot take to cover the whole limb.
+    /// The cold from which hands and feet go numb, before anything freezes; and the hours the cold and the rot take to have the whole limb.
     /// </summary>
     const float FrostsAt = -60, IceGrows = 3, RotGrows = PoisonsAfter;
 
     /// <summary>
-    /// How much of a limb frost shows on before it freezes, clothing only (<see cref="Show.Crust"/>), and how much ice or rot starts with.
+    /// How much of a limb its icon warns of before it freezes (<see cref="Show.Gauge"/>), and how much a frozen or dead one starts with.
     /// </summary>
     const float Hint = 0.24f, Start = 0.3f;
 
     /// <summary>
-    /// How far the cold shows up a limb from its end: up to 1 of frost and ice, which melts as the body warms up; down to -1 of dead flesh.
+    /// How far the cold has a limb: up to 1 numb and frozen, less as the body warms up; down to -1 dead.
     /// </summary>
     public static float Cover(Person person, int limb)
     {
@@ -89,15 +89,29 @@ public static class Frost
             {
                 bool dead = roll < DeathChance(person.Frozen[limb]);
                 (person.Frozen[limb], person.Dead[limb]) = (0, dead ? hours : 0);
-                news = dead ? Voice.Topic.LimbDead : news ?? Voice.Topic.LimbSaved;
+                news = dead ? Voice.Topic.LimbDead : news is Voice.Topic.LimbDead ? news : Voice.Topic.LimbSaved;
             }
             else if (person.Frozen[limb] > 0) person.Frozen[limb] += hours;
-            else if (person.Heat < 0 && person.ExtremeHours > SafeHours && roll < FreezeChance * (1 - covered / 2) * hours) person.Frozen[limb] = hours;
+            else if (person.Heat < 0 && person.ExtremeHours > SafeHours && roll < FreezeChance * (1 - covered / 2) * hours)
+            {
+                person.Frozen[limb] = hours;
+                news ??= limb < 2 ? Voice.Topic.ArmFrozen : Voice.Topic.LegFrozen;
+            }
 
             if (person.Frozen[limb] > 0 || person.Dead[limb] > 0) Numb(part, limb < 2 ? ArmFlesh : 0);
         }
 
         return news;
+    }
+
+    /// <summary>
+    /// What the game tells the player of <paramref name="name"/> when the limbs frozen or dead (<see cref="Mask"/>) went from what they were to what they are.
+    /// </summary>
+    public static IEnumerable<string> Notices(string name, byte frozenBefore, byte frozen, byte deadBefore, byte dead)
+    {
+        byte freezes = (byte)(frozen & ~frozenBefore), dies = (byte)(dead & ~deadBefore);
+        if (freezes != 0) yield return $"{name}: {string.Join(", ", Named(freezes))} frozen. Get warm soon to save it.";
+        if (dies != 0) yield return $"{name}: {string.Join(", ", Named(dies))} dead. Amputate before it poisons the blood.";
     }
 
     /// <summary>

@@ -31,6 +31,11 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
     public const float AmongDead = 0.3f, AmongDeadStop = 50;
 
     /// <summary>
+    /// Stress an hour in the cold for someone who fears it (<see cref="Weather.ColdLife"/>), less in company, and the level it stops at.
+    /// </summary>
+    public const float ColdFeared = 30, ColdFearedStop = 65;
+
+    /// <summary>
     /// What each unit of food eaten takes off the stress.
     /// </summary>
     public const float MealCalms = 0.1f;
@@ -49,6 +54,11 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
     /// Stress in the dark, times that by day.
     /// </summary>
     public const float InTheDark = 1.25f;
+
+    /// <summary>
+    /// Stress an hour in a dark cave, what of it is left among friends, and where it stops. The calm of a safe place takes 10 of it back.
+    /// </summary>
+    const float Underground = 18, CompanyShare = 0.7f, UndergroundStop = 45;
 
     /// <summary>
     /// The share of a blow's damage that is stress.
@@ -91,8 +101,15 @@ public sealed class Nerves(FleshAndFearSettings settings, PeopleBook book, Facti
         if (danger.Hunted && !fighting) Raise(person, Chased * seconds * dark, ChasedStop);
         if (person.Water <= 10 || MathF.Abs(person.Heat) >= 75) Raise(person, Suffering * hours, SufferingStop);
         if (person.AmongDead) Raise(person, AmongDead * seconds * dark, AmongDeadStop);
+        if (person.ColdFear > 0 && person.Heat <= Weather.ColdLife.TeachesAt)
+            Raise(person, ColdFeared * person.ColdFear * (danger.Friends > 0 ? 0.6f : 1) * hours, ColdFearedStop);
         return feared;
     }
+
+    /// <summary>
+    /// The dark under the rock wears on a person for <paramref name="hours"/>, less among friends; a light, a fire or a bed ends it.
+    /// </summary>
+    public void Buried(Person person, bool company, float hours) => Raise(person, Underground * (company ? CompanyShare : 1) * hours, UndergroundStop);
 
     /// <summary>
     /// The person ate <paramref name="amount"/> units of food.

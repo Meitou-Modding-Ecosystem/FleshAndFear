@@ -21,7 +21,7 @@ public sealed class Crowd
         Small,
 
         /// <summary>
-        /// A person breaks, beats a fear, falls sick: room is kept for these.
+        /// A person breaks, chokes, beats a fear: room is kept for these.
         /// </summary>
         Urgent,
 

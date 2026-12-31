@@ -59,10 +59,28 @@ public sealed class FleshAndFearSettings
     public bool Moods { get; set; } = true;
 
     /// <summary>
+    /// Whether people learn from the cold they live through, or come to fear it.
+    /// </summary>
+    [Setting("Life in the cold", Hint = "People get used to the cold they live through, and learn to light a fire in a storm. Too much of it leaves a fear. Needs Temperature.")]
+    public bool ColdLife { get; set; } = true;
+
+    /// <summary>
+    /// Whether danger costs breath, everyone's.
+    /// </summary>
+    [Setting("Breath", Hint = "Fleeing, chasing and fighting wear people out, friend or foe, and robots overheat. Travel in peace costs nothing.")]
+    public bool Breath { get; set; } = true;
+
+    /// <summary>
     /// Whether NPCs react to and remember what the players' people do to others.
     /// </summary>
     [Setting("Witnesses", Hint = "People who see you beat down or kill someone react by their nature, and remember it for days.")]
     public bool Witnesses { get; set; } = true;
+
+    /// <summary>
+    /// Whether idle townspeople look for a roof, a fire, shade or light.
+    /// </summary>
+    [Setting("Weather and people", Hint = "Townspeople with nothing to do get out of storms, acid rain and heat, warm themselves at fires and keep to the light.")]
+    public bool Refuge { get; set; } = true;
 
     /// <summary>
     /// Whether people say the mod's lines over their heads.
@@ -73,13 +91,18 @@ public sealed class FleshAndFearSettings
     /// <summary>
     /// How loud breathing and shivering are, in percent.
     /// </summary>
-    [Setting("Breathing volume", Hint = "How loud afraid, overheated and freezing people breathe and shiver. 0 turns it off.", Min = 0, Max = 100, Step = 10)]
+    [Setting("Breathing volume", Hint = "How loud afraid, breathless, overheated and freezing people breathe and shiver. 0 turns it off.", Min = 0, Max = 100, Step = 10)]
     public int BodySounds { get; set; } = 100;
 
     /// <summary>
     /// Whether moods are on: they live on stress.
     /// </summary>
     public bool HasMoods => Moods && Stress;
+
+    /// <summary>
+    /// Whether people learn from the cold: they have to feel it.
+    /// </summary>
+    public bool HasColdLife => ColdLife && Temperature;
 
     /// <summary>
     /// How much faster than Normal the needs change.

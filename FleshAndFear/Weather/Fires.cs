@@ -49,17 +49,37 @@ public sealed class Fires(PopulationData data)
     }
 
     /// <summary>
+    /// The fires within <paramref name="reach"/> of <paramref name="at"/>.
+    /// </summary>
+    public IEnumerable<Vector3> Within(World world, Vector3 at, float reach) => Around(world, at, reach).Where(fire => Within(fire, at, reach));
+
+    /// <summary>
+    /// The street torches and lamps lit by night within <paramref name="reach"/> of <paramref name="at"/>.
+    /// </summary>
+    public IEnumerable<Vector3> Lamps(Vector3 at, float reach)
+    {
+        if (data.Sight is not { } sight) yield break;
+
+        foreach (var town in data.Sites)
+        {
+            if (!Within(town.Position, at, TownReach)) continue;
+            foreach (var building in town.Buildings)
+                if (Within(building.Position, at, reach) && sight.IsLightBuilding(building.BuildingId)) yield return building.Position;
+        }
+    }
+
+    /// <summary>
     /// The warmth of a fire <paramref name="distance"/> away.
     /// </summary>
     public static float Warmth(float distance) => Math.Clamp((Reach - distance) / (Reach - Full), 0, 1);
 
     /// <summary>
-    /// The fires of the buildings near <paramref name="at"/>.
+    /// The fires of the buildings within <paramref name="reach"/> of <paramref name="at"/>.
     /// </summary>
-    IEnumerable<Vector3> Around(World world, Vector3 at)
+    IEnumerable<Vector3> Around(World world, Vector3 at, float reach = BuildingReach)
     {
         foreach (var site in world.Buildings.All)
-            if (site is { Complete: true, Destroyed: false, Ruined: false } && Within(site.Position, at, BuildingReach))
+            if (site is { Complete: true, Destroyed: false, Ruined: false } && Within(site.Position, at, reach))
                 foreach (var fire in Of(site)) yield return fire;
 
         foreach (var (camp, centre) in world.NestBuildings.Standing)
@@ -75,7 +95,7 @@ public sealed class Fires(PopulationData data)
         {
             if (!Within(town.Position, at, TownReach)) continue;
             foreach (var building in town.Buildings)
-                if (Within(building.Position, at, BuildingReach))
+                if (Within(building.Position, at, reach))
                     foreach (var fire in Of(sight, building)) yield return fire;
         }
     }
@@ -98,6 +118,11 @@ public sealed class Fires(PopulationData data)
         _sites[site.Id] = (site.Position, fires);
         return fires;
     }
+
+    /// <summary>
+    /// Whether <paramref name="site"/> is an open fire, or will be once built.
+    /// </summary>
+    public bool IsFire(BuildSite site) => Of(site).Length > 0;
 
     static Vector3[] Open(ISightSource sight, IReadOnlyList<WorldLight> lights) =>
         [.. lights.Where(l => l.OpenFire && !sight.IsLightBuilding(l.BuildingId)).Select(l => l.Position)];

@@ -40,12 +40,14 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// Small talk: never said over another line of the same person, whichever mod's or the game's.
     /// </summary>
     static readonly HashSet<Topic> Small = [Topic.AcidWater, Topic.ManyDead, Topic.Confident, Topic.Anxious, Topic.Gloomy, Topic.Ration,
-        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold];
+        Topic.SawFlee, Topic.SawBack, Topic.SawFollow, Topic.SawMourn, Topic.SawStare, Topic.SawBeating, Topic.MeetAfraid, Topic.MeetGrieving, Topic.MeetBold, Topic.ColdUsed, Topic.LosingThem,
+        Topic.FleeAcid, Topic.FleeDust, Topic.FleeRain, Topic.FleeCold, Topic.FleeHeat, Topic.FleeDark, Topic.AtWell, Topic.RobotRain];
 
     /// <summary>
     /// What a person says when the player asks something of it, or needs the player: heard in any crowd.
     /// </summary>
-    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead];
+    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead, Topic.ArmFrozen, Topic.LegFrozen,
+        Topic.SmellsGas, Topic.FireFails];
 
     /// <summary>
     /// When each person last said something, and until when it lets its turn pass after finding no room in a crowd.
@@ -104,6 +106,16 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         Giving,
 
         /// <summary>
+        /// An arm froze through.
+        /// </summary>
+        ArmFrozen,
+
+        /// <summary>
+        /// A leg froze through.
+        /// </summary>
+        LegFrozen,
+
+        /// <summary>
         /// A frozen limb came back.
         /// </summary>
         LimbSaved,
@@ -112,6 +124,20 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         /// A frozen limb is dead.
         /// </summary>
         LimbDead,
+
+        /// <summary>
+        /// Out of breath, running or fighting; the same of a hunter; a machine getting hot, and shutting down.
+        /// </summary>
+        Winded,
+
+        /// <inheritdoc cref="Winded"/>
+        LosingThem,
+
+        /// <inheritdoc cref="Winded"/>
+        Overheating,
+
+        /// <inheritdoc cref="Winded"/>
+        ShutDown,
 
         /// <summary>
         /// Many dead lie around.
@@ -200,6 +226,70 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
 
         /// <inheritdoc cref="MeetAfraid"/>
         MeetBold,
+
+        /// <summary>
+        /// The cold taught something, wore someone down, left a fear, comes back over someone who fears it, and lost its hold (<see cref="Weather.ColdLife"/>).
+        /// </summary>
+        ColdUsed,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdWorn,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdMarked,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdDread,
+
+        /// <inheritdoc cref="ColdUsed"/>
+        ColdOvercome,
+
+        /// <summary>
+        /// A fire in foul weather will not light, and does (<see cref="Weather.Kindling"/>).
+        /// </summary>
+        FireFails,
+
+        /// <inheritdoc cref="FireFails"/>
+        FireLit,
+
+        /// <summary>
+        /// Someone lights a fire in poison gas (<see cref="Weather.Flashes"/>).
+        /// </summary>
+        SmellsGas,
+
+        /// <summary>
+        /// An NPC gets out of the weather, in the order of <see cref="Weather.Element"/>.
+        /// </summary>
+        FleeGas,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeFlames,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeAcid,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeDust,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeRain,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeCold,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeHeat,
+
+        /// <inheritdoc cref="FleeGas"/>
+        FleeDark,
+
+        /// <summary>
+        /// An NPC drinks at the well in the heat, and a machine stands in the rain.
+        /// </summary>
+        AtWell,
+
+        /// <inheritdoc cref="AtWell"/>
+        RobotRain,
     }
 
     static readonly Dictionary<Topic, string[]> About = new()
@@ -208,8 +298,10 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         [Topic.Boiled] = ["That should be safe to drink now.", "Boiled. Tastes of smoke, but it won't kill me."],
         [Topic.Sick] = ["Ugh... that water was bad.", "My stomach... I should have boiled it."],
         [Topic.Giving] = ["Here. Small sips.", "Drink. Don't you die on me.", "Take mine."],
+        [Topic.ArmFrozen] = ["My arm... I can't feel it. I can't move it.", "My fingers won't close. I need a fire, now."],
+        [Topic.LegFrozen] = ["My leg's gone numb. I can't walk on it.", "I can't feel my foot. Get me to a fire."],
         [Topic.LimbSaved] = ["It burns... good. It's still alive.", "I can move it again."],
-        [Topic.LimbDead] = ["It's gone black. I can't feel it.", "It's dead. Somebody has to take it off."],
+        [Topic.LimbDead] = ["It never woke up. I can't feel a thing.", "It's dead. Somebody has to take it off."],
         [Topic.ManyDead] = ["So many dead...", "What happened here?", "Let's not stay among them."],
         [Topic.Confident] = ["Let them come.", "We're getting good at this."],
         [Topic.Anxious] = ["I keep looking over my shoulder.", "I can't sleep. Something's coming."],
@@ -231,6 +323,28 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         [Topic.MeetAfraid] = ["It's them. Keep walking.", "Please. I didn't tell anyone.", "Not you again..."],
         [Topic.MeetGrieving] = ["I still see it when I close my eyes.", "How do you sleep?"],
         [Topic.MeetBold] = ["I know what you did.", "I'm watching you.", "Try that with me."],
+        [Topic.ColdUsed] = ["The cold doesn't bite like it used to.", "I'm starting to know this cold."],
+        [Topic.ColdWorn] = ["One more night like that and I'm done.", "I can't get warm anymore. Not inside."],
+        [Topic.ColdMarked] = ["I can still feel it. I'll always feel it.", "Don't make me go back out in that."],
+        [Topic.ColdDread] = ["No. Not the cold again...", "It's starting. Stay close to me."],
+        [Topic.ColdOvercome] = ["I'm cold. That's all. Just cold.", "It didn't take me. It won't."],
+        [Topic.FireFails] = ["The wind keeps killing it.", "It won't catch. Everything's wet."],
+        [Topic.FireLit] = ["There. Back to the wind, small sticks first.", "It holds. Come closer, all of you."],
+        [Topic.SmellsGas] = ["Not here. One spark and all of this burns.", "Smell that? Light it and we all go up.", "This is gas. Somewhere else, please."],
+        [Topic.FleeGas] = ["*cough* Gas! Get out of it!", "*cough* Can't... breathe...", "Don't breathe it! Run!"],
+        [Topic.FleeFlames] = ["Fire! Get back!", "It's burning! Run!", "Away from the flames!"],
+        [Topic.FleeAcid] = ["It burns! Get inside!", "Acid! Under a roof, now!", "My skin... run!"],
+        [Topic.FleeDust] = ["Can't see a thing. Inside.", "Sand in my teeth. I'm not standing in this.", "Here it comes. Get to a wall."],
+        [Topic.FleeRain] = ["Not getting soaked today.", "Rain. Finally. From in there, though.", "Come on, in, before it gets worse."],
+        [Topic.FleeCold] = ["Is that a fire? Make room.", "Just until my hands work again.", "I'm not dying of cold a few steps from a fire."],
+        [Topic.FleeHeat] = ["Shade. I need shade.", "Only fools stand in this sun.", "Wake me when it cools down."],
+        [Topic.FleeDark] = ["I'm staying by the light.", "You don't know what walks out there at night.", "Too dark. Closer to the lamp."],
+        [Topic.AtWell] = ["Water first. Then shade.", "One long drink. That's all I ask of this day."],
+        [Topic.RobotRain] = ["Good. My plates are cooling.", "They run from this. I never understood it."],
+        [Topic.Winded] = ["Can't... catch... my breath...", "My legs... won't...", "Just... a moment..."],
+        [Topic.LosingThem] = ["Get back... here...", "They're... too fast...", "I can't... keep this up..."],
+        [Topic.Overheating] = ["Heat warning. Reducing speed.", "Core temperature rising.", "My joints are burning."],
+        [Topic.ShutDown] = ["Thermal limit. Shutting do-", "Too hot. I have to st-"],
         [Topic.Drunk] = ["Ahh. That's better.", "That burns. Good.", "To those who didn't make it."],
     };
 
@@ -239,7 +353,7 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// who speak at once say different ones.
     /// </summary>
     public void Say(World world, int slot, Topic topic, int? line = null) =>
-        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead), small: Small.Contains(topic), line,
+        Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails or Topic.SmellsGas or Topic.Winded or Topic.LosingThem or Topic.Overheating), small: Small.Contains(topic), line,
             answer: Answers.Contains(topic));
 
     void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)

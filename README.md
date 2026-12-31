@@ -4,10 +4,10 @@
 
 A survival mod for Kenshi where body and mind weigh the same. The world can kill you, and it marks you.
 
-**[Download the test build](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/tag/flesh-and-fear-beta)** ·
+**[Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3866101203)** · [Download from GitHub](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/latest) ·
 [How it works, with the numbers](docs/flesh-and-fear.md) · [Report a problem](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/issues)
 
-> In development. This is a test build: numbers will change, and it is in English only for now.
+> Still growing: numbers may change with what players tell us. English only for now.
 
 ## The body
 
@@ -49,9 +49,11 @@ They say what they fear and feel, a few at a time in a crowd; a setting turns th
 ## Install
 
 1. Install [MeitouClient](https://github.com/VlcekM/MeitouClient) 0.57.0 or newer.
-2. Download `FleshAndFear-beta.zip` from the [test build](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/tag/flesh-and-fear-beta).
-3. Extract it into `Kenshi/mods/`, so the files sit in `Kenshi/mods/FleshAndFear/`.
-4. Enable the mod in the launcher.
+2. [Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3866101203), or download the zip from the [latest release](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/latest) and extract it into `Kenshi/mods/`, so the files sit in
+   `Kenshi/mods/FleshAndFear/`. Not both: coming from the zip to Steam, delete that folder first. Saves carry over.
+3. Enable the mod in the launcher.
+
+New things come first in the [test build](https://github.com/Meitou-Modding-Ecosystem/FleshAndFear/releases/tag/flesh-and-fear-beta).
 
 It works in single player and on a server with several players.
 

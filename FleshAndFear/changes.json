@@ -1,0 +1,113 @@
+[
+  {
+    "version": "0.9.1",
+    "lines": [
+      "Simpler cold: people still get used to it, but no longer wear down or come to fear it. Saves keep everything else.",
+      "Fewer settings: Moods is part of Stress, Life in the cold is part of Temperature, and Witnesses with Weather and people is now People react. If you had turned one of these off, check the settings again.",
+      "People near each other no longer say the same words at once."
+    ]
+  },
+  {
+    "version": "0.9.0",
+    "lines": [
+      "Whoever panics and runs while a companion lies on the ground is seen, and someone says so.",
+      "With Living Voices, those who saw it trust and respect the runner less, and think more of anyone who beats a fear.",
+      "With The Wasteland Remembers, enemies frighten people less beside a companion who earned a title as a fighter, such as the Veteran or the Unburied, and they say so by name."
+    ]
+  },
+  {
+    "version": "0.8.1",
+    "lines": [
+      "Nights in the north are colder. In rags and without a fire a limb can freeze there in a night or two; some clothes put that off, and a fire at night or warm clothes from head to foot keep you whole.",
+      "Limbs freeze while the person is still awake, from great cold on, instead of only after they collapse. There is time to hear the warning and get warm.",
+      "With Living Voices 0.10.9 or newer, people's personalities are read in the way that mod provides for it."
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "lines": [
+      "Your people walk to a well by themselves when they are thirsty and carry no water, drink, fill their canteen and go back to work. Hold and Sneak keep them where they are.",
+      "Frozen and dead limbs are no longer painted on the body. A small hand or foot among the icons fills with blue as a limb freezes and turns dark red when it is dead, the person says so, and a message names the limb.",
+      "The mod now loads above or below Living Voices in the mod list.",
+      "When someone collapses or dies of a need, the game's log says why. Send it along when you report a problem."
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "lines": [
+      "Everyone but fighters runs from poison gas and drifting flames, guards and workers too, and stays away until the place is clear. Your own people warn you and wait for your order.",
+      "Do not light a campfire in poison gas: it goes up in a flash that burns and frightens everybody near, friend and foe. Whoever lights it warns you first.",
+      "With Excavation: digging makes people thirsty twice as fast and heats them, which helps in the snow and hurts in the desert. Robots that dig run hot."
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "lines": [
+      "Townspeople with nothing to do mind the weather: they run from acid rain and dust storms, get out of the rain, and come back out when it is over.",
+      "In the cold they gather at open fires, yours too. In the heat they look for a well and shade. At night the timid keep to the street lights.",
+      "Not everyone alike: the bold stand in the rain, Shek bear the cold and Scorchlanders the heat, and robots enjoy getting wet. Guards and shops go on working.",
+      "With Excavation: caves are cool in the desert and mild in the snow, a cave without light wears on the mind, and people on the road wait out storms in empty caves.",
+      "Turn this off with Weather and people in the settings."
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "lines": [
+      "Danger costs breath: whoever flees, chases or fights slows down bit by bit, friend and foe alike. Outlast a pursuer and you get away. Travel in peace costs nothing.",
+      "Athletics makes the breath last. Thirst, cold, heat, wounds, a heavy pack and heavy weapons shorten it, and so does tiredness with KenZzz installed.",
+      "Fear carries people faster for the first moments, and asks for it back.",
+      "Robots do not tire, they overheat: they last longer but cool slowly, worst in the desert, best in rain and water. One that runs on too hot shuts down for a while.",
+      "Your robots get a heat icon, with an arrow that shows whether it rises or falls.",
+      "Shek leap off fast and tire sooner, Hivers last longer, Scorchlanders mind the heat less. Turn all of this off with Breath in the settings."
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "lines": [
+      "People learn from the cold they live through: they feel it less, and after weeks of it can light a fire in a storm.",
+      "A campfire no longer burns the moment you place it: whoever is selected lights it. In heavy rain and wind, someone new to the cold cannot.",
+      "Too many bitter nights without rest leave a fear of the cold. You are warned first. Rest by a fire, friends and kind words keep it away, and end it.",
+      "Point at the temperature icon to see what the cold taught someone. Turn all of this off with Life in the cold in the settings."
+    ]
+  },
+  {
+    "version": "0.3.1",
+    "lines": [
+      "In a crowd only a few people speak at once, and fewer near a fight, so a hundred people who fear the same enemy no longer cover it with words.",
+      "Turn off everything this mod's people say over their heads with Spoken lines in the settings.",
+      "Thanks to Shroomma for the report."
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "lines": [
+      "Someone in panic now shows it: Panicking means they are running for their life and will not listen until they get away.",
+      "With The Wasteland Remembers installed, stress wears off half as fast while someone is out hunting you. It is not needed.",
+      "Other mods can now have your people fear one person by name, frighten or calm them, and hear when they panic, beat a fear or die of a need.",
+      "Thanks to Alec, who makes The Wasteland Remembers and wrote this."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "lines": [
+      "People who see you beat down or kill someone now react by their nature: some run, some back off, some follow you, some go to the body.",
+      "They remember it for days. The fearful step out of your way when you meet again, others tell you what they think.",
+      "With Living Voices installed, its personalities decide who does what. It is not needed.",
+      "Nobody minds self-defence, or the fall of an enemy of theirs."
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "lines": [
+      "Prisoners and slaves are now given a little water: enough to stay alive, never enough to stop being thirsty.",
+      "A companion with water standing by a cage hands some through the bars.",
+      "Small talk no longer cuts off what someone is already saying."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "lines": [
+      "First test version: thirst, cold and heat, stress and panic, three moods, and caring for each other."
+    ]
+  }
+]

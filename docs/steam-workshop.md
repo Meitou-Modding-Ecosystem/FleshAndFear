@@ -6,9 +6,9 @@ signed in to the Steam account that will own the item.
 
 ## This mod's page
 
-Fill this in once the item exists (step 5):
+The item exists, private and without files: in step 4 write its ID in `publishedfileid` instead of `0`, which would create a second item.
 
-- Item: `<item ID>` (`https://steamcommunity.com/sharedfiles/filedetails/?id=<item ID>`), watched by Workshop Watcher.
+- Item: `3866101203` (`https://steamcommunity.com/sharedfiles/filedetails/?id=3866101203`), not watched by Workshop Watcher yet.
 - Description: [workshop/description.txt](workshop/description.txt), Steam BBCode, no double quotes or backslashes, at most 7900 characters
   (`WorkshopPageTests`). Workshop Watcher uploads it with each release and adds `Requires MeitouClient <floor> or newer.` at the top from
   `meitou.json`'s `gameVersion`, so leave the version out. Edit the description here, not on Steam.
@@ -16,9 +16,9 @@ Fill this in once the item exists (step 5):
 The commands use these values. Set them once per PowerShell window:
 
 ```powershell
-$Repo = "Meitou-Modding-Ecosystem/ExampleMod"
-$Slug = "example-mod"
-$Mod = "ExampleMod"
+$Repo = "Meitou-Modding-Ecosystem/FleshAndFear"
+$Slug = "flesh-and-fear"
+$Mod = "FleshAndFear"
 $Version = "0.1.0"
 $Work = "$HOME\Downloads\$Mod-Workshop"
 $Watcher = "$env:LOCALAPPDATA\WorkshopWatcher\WorkshopWatcher.ps1"
@@ -33,17 +33,17 @@ $SteamUser = "your Steam account name"
 | `$Version` | The release's version, without a `v`. Changes with each release. | `version` in the mod's `meitou.json`, or the release's title. |
 | `$SteamUser` | The name you sign in to Steam with, as given to the Workshop Watcher installer. | Your Steam login. |
 
-A release's tag is `$Slug-v$Version` (`example-mod-v0.1.0`) and its ZIP is `$Mod-$Version.zip` (`ExampleMod-0.1.0.zip`), so the ZIP
+A release's tag is `$Slug-v$Version` (`flesh-and-fear-v0.1.0`) and its ZIP is `$Mod-$Version.zip` (`FleshAndFear-0.1.0.zip`), so the ZIP
 downloads from `https://github.com/$Repo/releases/download/$Slug-v$Version/$Mod-$Version.zip`. Copy `$Version` from a release that is not
-marked **Pre-release**: the `example-mod-beta` and `example-mod-<version>-beta.<commit>` prereleases have other tags and ZIP names.
+marked **Pre-release**: the `flesh-and-fear-beta` and `flesh-and-fear-<version>-beta.<commit>` prereleases have other tags and ZIP names.
 
 ## 1. Release the mod
 
 1. Write the item's description in [workshop/description.txt](workshop/description.txt) (This mod's page) and merge it into `beta`. Workshop
    Watcher reads it at the release's tag, so it must be in the release.
-2. Merge `beta` into `main`, then open and merge a PR from `main` into `release` ([Branches](../README.md#branches)).
+2. Merge `beta` into `main`, then open and merge a PR from `main` into `release` ([Branches](development.md#branches)).
 3. Wait for the Release workflow on `release`. It tags the merge `<slug>-v<version>` with the version in `meitou.json` (for example
-   `example-mod-v0.1.0`) and creates a release with `<Mod>-<version>.zip` and `<Mod>-<version>.zip.sha256`. If that run fails before
+   `flesh-and-fear-v0.1.0`) and creates a release with `<Mod>-<version>.zip` and `<Mod>-<version>.zip.sha256`. If that run fails before
    tagging, `powershell -ExecutionPolicy Bypass -File tools\Tag-Release.ps1` pushes the tag by hand (`-DryRun` only prints the commands).
 
 ## 2. Install Workshop Watcher and sign in to Steam

@@ -63,7 +63,6 @@ Flesh and Fear needs no other mod. It notices these when they are installed, and
 | --- | --- | --- |
 | **Recommended** | [Living Voices](https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507) | Personalities decide how people react to what they see. Companions remember who ran and who stood. |
 | **Recommended** | [The Wasteland Remembers](https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189) | Rivals are feared by name, and a companion with a fighter's title gives heart to the others. While someone hunts your squad, it is harder to calm down. |
-| Optional | [KenZzz](https://github.com/Meitou-Modding-Ecosystem/KenZzz) | Sleep. Tired people run out of breath sooner. |
 | Optional | [Excavation](https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142) | Caves shelter from the weather, and digging is hard work. |
 
 ## Difficulty

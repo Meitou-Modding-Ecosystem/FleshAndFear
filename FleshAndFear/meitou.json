@@ -7,9 +7,6 @@
     "FleshAndFear.dll"
   ],
   "entry": "FleshAndFear.FleshAndFearMod",
-  "dependencies": [
-    { "id": "living_voices", "optional": true }
-  ],
   "characterSurface": {
     "file": "items/shaders/frost.glsl"
   }

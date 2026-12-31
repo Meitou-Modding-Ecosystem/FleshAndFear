@@ -194,12 +194,19 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         var limbs = _settings is { Temperature: true, Deadly: true }
             ? Frost.Update(world, cold.LastingId.Value, person, medical, Clothing.Of(cold).Covered, hours * _settings.Speed) : null;
         if (!_settings.Temperature || !_settings.Deadly) Frost.Clear(person);
-        if (limbs == Voice.Topic.LimbDead) Moods.Maim(person);
+        if (limbs == Voice.Topic.LimbDead)
+        {
+            Moods.Maim(person);
+            Journal.Note(world, cold, person, _settings, "has a limb killed by the cold");
+        }
+
         if (_settings.HasColdLife) Live(world, slot, cold, person, around, danger, hours, limbs);
         else ColdLife.Calm(person);
         if (limbs is { } news && !medical.Unconscious) _voice.Say(world, slot, news);
 
+        bool sick = person.SickHours > 0;
         if (_settings.Thirst) _thirst.Update(world, slot, cold, person, around, danger.Any, hours);
+        if (!sick && person.SickHours > 0) Journal.Note(world, cold, person, _settings, "is ill from foul water");
 
         person.DrunkHours = MathF.Max(person.DrunkHours - hours, 0);
         person.ComfortHours = MathF.Max(person.ComfortHours - hours, 0);
@@ -217,6 +224,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (_panic.Update(world, slot, cold, person, danger, seconds))
         {
             Moods.Panicked(person);
+            Journal.Note(world, cold, person, _settings, "panics");
             _voice.Panic(world, who);
             FleshAndFearApi.Tell(world, who, FleshAndFearApi.Panicked);
         }
@@ -226,10 +234,19 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
         if (_settings.Deadly && (Rates.Fatal(person) || Frost.Rot(person) >= Frost.KillsAfter))
         {
-            FleshAndFearApi.Tell(world, who, CauseOf(person));
+            string cause = CauseOf(person);
+            Journal.Note(world, cold, person, _settings, cause);
+            FleshAndFearApi.Tell(world, who, cause);
             medical.Kill();
         }
-        else if (Rates.Down(person) && !medical.Incapacitated) Faint(table, slot, medical);
+        else if (Rates.Down(person) && !medical.Incapacitated)
+        {
+            if (!person.Told) Journal.Note(world, cold, person, _settings, "collapses");
+            person.Told = true;
+            Faint(table, slot, medical);
+        }
+
+        if (person is { DryHours: 0, ExtremeHours: 0 }) person.Told = false;
         Crust.Show(cold, person);
         NeedEffects.Show(world, who, person);
     }

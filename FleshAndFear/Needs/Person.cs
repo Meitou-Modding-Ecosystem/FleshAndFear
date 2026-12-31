@@ -81,6 +81,11 @@ public sealed class Person
     public bool WasDown { get; set; }
 
     /// <summary>
+    /// Whether the log told of this spell of collapses already (<see cref="Journal"/>). Changes nothing else, so not saved.
+    /// </summary>
+    public bool Told { get; set; }
+
+    /// <summary>
     /// Whether it runs in panic (<see cref="Panic"/>), and for how many seconds.
     /// </summary>
     public bool Panicking { get; set; }

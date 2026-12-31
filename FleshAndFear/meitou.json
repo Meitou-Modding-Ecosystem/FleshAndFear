@@ -1,6 +1,6 @@
 {
   "id": "fleshandfear",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "apiVersion": 9,
   "gameVersion": ">=0.57.0",
   "assemblies": [

@@ -11,7 +11,7 @@ A survival mod for Kenshi where body and mind weigh the same. The world can kill
 
 ## The body
 
-- **Thirst.** Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire.
+- **Thirst.** Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire. With nothing to drink, people walk to a well near them by themselves.
 - **Cold and heat.** Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
 - **Frozen limbs.** Ice climbs an arm or a leg little by little. It may thaw. It may die, and then someone has to cut it off.
 - **Small comforts.** Hot tea by the fire, a wet cloth round the neck.

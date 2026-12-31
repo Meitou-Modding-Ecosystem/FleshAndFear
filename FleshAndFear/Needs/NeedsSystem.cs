@@ -1,3 +1,4 @@
+using System.Numerics;
 using FleshAndFear.Animations;
 using FleshAndFear.Effects;
 using FleshAndFear.Mind;
@@ -42,6 +43,8 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
     readonly Thirst _thirst;
 
+    readonly WellTrips _trips;
+
     readonly Care _care;
 
     readonly Kindling _kindling;
@@ -59,7 +62,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
 
     public NeedsSystem(FleshAndFearSettings settings, PopulationData? data = null, Func<World, int, Danger>? look = null,
         Func<World, int, Surroundings>? feel = null, Func<bool>? hunted = null,
-        Func<BuildSite, bool>? isFire = null)
+        Func<BuildSite, bool>? isFire = null, Func<World, Vector3, float, Vector3?>? well = null)
     {
         _settings = settings;
         _data = data;
@@ -73,6 +76,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         _nerves = new Nerves(settings, Book, relations);
         _panic = new Panic(Book);
         _thirst = new Thirst(settings, Book, _voice);
+        _trips = new WellTrips(well ?? ((world, at, reach) => wells?.Nearest(world, at, reach)));
         _care = new Care(settings, Book, _voice, _thirst, _panic);
         Flashes = new Flashes(settings, Book, _nerves.Frighten);
         _kindling = new Kindling(Book, _voice, isFire ?? (site => fires?.IsFire(site) == true), _feel, (world, at) =>
@@ -103,6 +107,11 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     /// Everyone's needs.
     /// </summary>
     public PeopleBook Book { get; } = new();
+
+    /// <summary>
+    /// Who is walking to a well.
+    /// </summary>
+    public WellTrips Trips => _trips;
 
     /// <summary>
     /// The last view published; null once an update changed the needs.
@@ -205,7 +214,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (limbs is { } news && !medical.Unconscious) _voice.Say(world, slot, news);
 
         bool sick = person.SickHours > 0;
-        if (_settings.Thirst) _thirst.Update(world, slot, cold, person, around, danger.Any, hours);
+        if (_settings.Thirst) _thirst.Update(world, slot, cold, person, around, danger.Any, hours, _trips.Update(world, slot, cold, person, danger.Any));
         if (!sick && person.SickHours > 0) Journal.Note(world, cold, person, _settings, "is ill from foul water");
 
         person.DrunkHours = MathF.Max(person.DrunkHours - hours, 0);
@@ -467,6 +476,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     {
         Book.Read(stream);
         _kindling.Clear();
+        _trips.Clear();
         Flashes.Clear();
         _view = null;
     }
@@ -475,5 +485,6 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
     {
         Book.Hash(ref hasher);
         _care.Hash(ref hasher);
+        _trips.Hash(ref hasher);
     }
 }

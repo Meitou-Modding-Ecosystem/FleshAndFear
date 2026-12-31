@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.0",
+    "lines": [
+      "Your people walk to a well by themselves when they are thirsty and carry no water, drink, fill their canteen and go back to work. Hold and Sneak keep them where they are.",
+      "The mod now loads above or below Living Voices in the mod list.",
+      "When someone collapses or dies of a need, the game's log says why. Send it along when you report a problem."
+    ]
+  },
+  {
     "version": "0.7.1",
     "lines": [
       "In a crowd only a few people speak at once, and fewer near a fight, so a hundred people who fear the same enemy no longer cover it with words.",

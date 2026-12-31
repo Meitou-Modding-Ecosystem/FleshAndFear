@@ -32,7 +32,7 @@ public sealed class Thirst(FleshAndFearSettings settings, PeopleBook book, Voice
     /// <summary>
     /// The least water worth stopping for.
     /// </summary>
-    const float Sip = 5;
+    internal const float Sip = 5;
 
     /// <summary>
     /// The water a canteen catches in an hour of heavy rain.
@@ -58,9 +58,9 @@ public sealed class Thirst(FleshAndFearSettings settings, PeopleBook book, Voice
     const float Still = 2;
 
     /// <summary>
-    /// Lets the person in <paramref name="slot"/> see to its water for <paramref name="hours"/>.
+    /// Lets the person in <paramref name="slot"/> see to its water for <paramref name="hours"/>; <paramref name="came"/>: it has just walked to a well.
     /// </summary>
-    public void Update(World world, int slot, CharacterCold cold, Person person, in Surroundings around, bool danger, float hours)
+    public void Update(World world, int slot, CharacterCold cold, Person person, in Surroundings around, bool danger, float hours, bool came = false)
     {
         person.SickHours = MathF.Max(person.SickHours - hours, 0);
         if (cold.Inventory is not { } inventory) return;
@@ -83,7 +83,7 @@ public sealed class Thirst(FleshAndFearSettings settings, PeopleBook book, Voice
         }
 
         bool still = world.Characters.Next[slot].Velocity.LengthSquared() < Still * Still;
-        if (still && cold.CarriedBy.IsNone) UsePlace(world, slot, cold, person, inventory, around);
+        if ((still || came) && cold.CarriedBy.IsNone) UsePlace(world, slot, cold, person, inventory, around);
         Boil(world, slot, person, inventory, still && !danger && around.Fire >= BoilWarmth, hours);
 
         if (person.Water <= DrinksAt) DrinkCarried(world, slot, cold, person, inventory);

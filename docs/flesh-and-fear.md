@@ -1,6 +1,6 @@
 # Flesh and Fear
 
-A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.6.0, stages 1 to 4: the base,
+A survival mod where body and mind weigh the same: the world can kill you and it marks you. In development (0.8.0, stages 1 to 4: the base,
 stress and memory, temperature, water; the first NPC behaviour, life in the cold, breath, and people and the weather). Sleep stays with KenZzz; neither mod needs the other. Animations still to be made: [flesh-and-fear-animations.md](flesh-and-fear-animations.md).
 
 ## Needs
@@ -29,6 +29,8 @@ the cold kills in 6 game hours, the heat in 3; time out of it wears those off tw
 - **By itself**, awake, unafraid and out of a fight, a person drinks at 40 from what it carries: canteens, then jugs, then barrels. Foul water only from 25.
 - **Right click** drinks from a jug, a barrel or the worn canteen; when not thirsty, a jug or barrel tops the canteens up.
 - **Wells** and other buildings that make water, within 60 units, standing: drink and fill the canteens, foul water poured out first.
+- **By themselves** (`Water/WellTrips.cs`): with less than 5 points of good water on them, the player's people leave for the nearest well within 2000 units at 31 to 40
+  points, each at its own so a base does not stop at once, then go back to their job, or to where they stood. An order under way, a fight, danger, Hold and Sneak keep them.
 - **Open water**, feet or waist deep, standing: fills canteens that are nearly empty (25), and is drunk from 25 without good water at hand. It is foul.
   Where the region's water is acid there is none.
 - **Foul water** spoils the canteen it goes into. One drink in three makes Sick for 12 hours: weaker, slower, thirst x1.5. A quarter hour standing by a

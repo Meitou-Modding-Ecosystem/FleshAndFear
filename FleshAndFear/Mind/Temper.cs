@@ -27,8 +27,9 @@ public readonly record struct Temper(int Bold, int Warm)
     static int Axis(ulong roll) => Rng.Int(roll, 101) + Rng.Int(Rng.Mix(roll ^ 1), 101) - 100;
 
     /// <summary>
-    /// Living Voices (mod id <c>living_voices</c>), called by reflection so neither mod needs the other. Its public API only knows people who have
-    /// spoken, so the others go through its internal <c>EnsureProfile</c>; whatever of this is missing or fails leaves the mod's own temper.
+    /// Living Voices (mod id <c>living_voices</c>), called by reflection so neither mod needs the other. <c>EnsurePersonality</c> (0.10.9) gives
+    /// everyone's; before it the public API only knew people who had spoken, and the others go through the internal <c>EnsureProfile</c>. Whatever
+    /// of this is missing or fails leaves the mod's own temper.
     /// </summary>
     static class LivingVoices
     {
@@ -37,18 +38,20 @@ public readonly record struct Temper(int Bold, int Warm)
         static readonly Type? Api = AppDomain.CurrentDomain.GetAssemblies()
             .FirstOrDefault(a => a.GetName().Name == "LivingVoices")?.GetType("LivingVoices.LivingVoicesApi");
 
+        static readonly MethodInfo? Ensure = Api?.GetMethod("EnsurePersonality", Any, [typeof(World), typeof(ulong)]);
+
         static readonly MethodInfo? Get = Api?.GetMethod("GetPersonality", Any, [typeof(World), typeof(ulong)]);
 
         static readonly MethodInfo? SystemOf = Api?.GetMethod("SystemOf", Any, [typeof(World)]);
 
         public static Temper? Read(World world, CharacterCold cold)
         {
-            if (Get is null) return null;
+            if (Ensure is null && Get is null) return null;
 
             try
             {
                 ulong id = cold.LastingId.Value;
-                var profile = Get.Invoke(null, [world, id]) ?? Make(world, id, cold);
+                var profile = Ensure is not null ? Ensure.Invoke(null, [world, id]) : Get!.Invoke(null, [world, id]) ?? Make(world, id, cold);
                 return Axis(profile, "Boldness") is { } bold && Axis(profile, "Warmth") is { } warm ? new Temper(bold, warm) : null;
             }
             catch (Exception)

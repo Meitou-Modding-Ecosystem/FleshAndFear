@@ -214,8 +214,8 @@ NPCs act on what they see a player's person do, and remember it (`Mind/Witnesses
 - **Who:** free NPCs who see it within 600 or hear it within 150 in the same building or outside. Not guards, soldiers, bandits, slavers, slaves, nor enemies of
   the culprit. The 12 nearest act, a second later, and 3 speak; the others only remember. Whoever is drawn into the fight stops.
 - **Temper:** boldness and warmth, -100 to 100. From [Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) when it is loaded, else fixed by lasting id
-  (`Mind/Temper.cs`). It is found by reflection and optional. People who have not spoken yet get their personality through its internal
-  `EnsureProfile`; if that changes, the mod's own temper is used.
+  (`Mind/Temper.cs`). It is found by reflection and optional. Its `EnsurePersonality` (0.10.9) gives everyone's;
+  older versions go through the internal `EnsureProfile`. If both fail, the mod's own temper is used.
 
 | Temper | A killing | A beating | Meeting again |
 | --- | --- | --- | --- |

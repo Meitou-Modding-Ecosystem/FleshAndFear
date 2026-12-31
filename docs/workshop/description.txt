@@ -1,11 +1,51 @@
-[h1]Example Mod[/h1]
+[h1]Flesh and Fear[/h1]
+[i]Your body can break. So can your mind.[/i]
 
-What the mod does, in a sentence or two. Replace this text before the first release (docs/steam-workshop.md, This mod's page).
+A survival mod where body and mind weigh the same. The world can kill you, and it marks you.
 
-[h2]Features[/h2]
+[h2]The body[/h2]
 [list]
-[*]One line for each thing a player gets.
+[*][b]Thirst.[/b] Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire. With nothing to drink, people walk to a well near them by themselves.
+[*][b]Cold and heat.[/b] Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
+[*][b]Frozen limbs.[/b] The cold takes an arm or a leg little by little, and icons, words and a message warn you. It may thaw. It may die, and then someone has to cut it off.
+[*][b]Small comforts.[/b] Hot tea by the fire, a wet cloth round the neck.
+[/list]
+
+[h2]The mind[/h2]
+[list]
+[*][b]Stress and panic.[/b] Fights, darkness, thirst and bodies wear people down. Too much of it, and they run.
+[*][b]Memory.[/b] People remember what beat them and who killed their friends. They fear it, or learn to hunt it.
+[*][b]Moods[/b] that take days to build and may add up: confident, anxious, gloomy.
+[*][b]Witnesses.[/b] People who see you beat down or kill someone run, back off, follow you or go to the body, each by their nature, and remember it for days.
+[*][b]Care.[/b] Comfort a companion who is breaking down, or hold water to the mouth of one who has collapsed.
+[/list]
+
+[h2]On screen[/h2]
+Small icons fill with colour as people change, and the pointer over one explains it. You can also hear people breathe harder and shiver.
+
+[h2]Difficulty[/h2]
+[list]
+[*][b]Light:[/b] slower, and it never kills or costs a limb.
+[*][b]Normal:[/b] everything counts, death included.
+[*][b]Brutal:[/b] the same as Normal, only faster.
+[/list]
+
+[h2]Better together[/h2]
+No other mod is needed, but we recommend these three:
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3859655142]Excavation[/url], by the same author. Caves shelter you and the townspeople from cold, heat and storms, but they are dark, and digging is hard work.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853166507]Living Voices[/url]. Personalities decide how people react, and companions remember who ran and who stood.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189]The Wasteland Remembers[/url]. Rivals are feared by name, and a companion with a fighter's title gives heart to the others.
+[/list]
+
+[h2]Good to know[/h2]
+[list]
+[*]Works in single player and on a server with several players.
+[*]Only the players' own characters have needs for now. NPCs react to what they see, but do not thirst, freeze or panic yet.
+[*]English only for now.
 [/list]
 
 [h2]Install[/h2]
 Subscribe, then enable the mod in the MeitouClient launcher.
+
+[url=https://github.com/Meitou-Modding-Ecosystem/FleshAndFear]Source, numbers and problem reports on GitHub[/url]

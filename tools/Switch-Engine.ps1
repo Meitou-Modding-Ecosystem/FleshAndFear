@@ -20,7 +20,7 @@
     powershell -ExecutionPolicy Bypass -File tools\Switch-Engine.ps1 -To Upstream -Run
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tools\Switch-Engine.ps1 -Branch claude/project-thread-ni0ivp -Path C:\src\MeitouClient
+    powershell -ExecutionPolicy Bypass -File tools\Switch-Engine.ps1 -Branch my-branch -Path C:\src\MeitouClient
 #>
 [CmdletBinding(DefaultParameterSetName = 'To')]
 param(

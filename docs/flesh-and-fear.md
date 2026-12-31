@@ -81,9 +81,8 @@ warm air, 150 more at a fire. The Wet effect shows from 30.
 - **Amputation:** hold the right button on the person, "Amputate left leg". The first selected character cuts, within 40 units, awake, with a working arm;
   it may be the same person. 30 blood lost at no Medic skill, 8 at 100, x1.3 on oneself; a first aid kit (20 charges) closes the wound. 30 stress. The
   stump takes the game's prosthetics.
-- **Look:** numb and frozen limbs show as the hand icon ("Icons"). A dead one also turns black from the hand or foot up in 12 hours: its clothing through a character
-  surface hook (`items/shaders/frost.glsl`), whose number the engine does not give to bare skin, and its skin by a shell on the forearm or shin bone
-  (`ItemModels/dead-*`, three steps each).
+- **How the player learns of it:** the hand and foot icons ("Icons"), a line the person says, and the game's own message when a limb of the player's people
+  freezes or dies. Nothing is drawn on the body.
 
 ### Life in the cold
 
@@ -249,7 +248,7 @@ Each is a small shape (`items/ui`) that fills with colour from below; the pointe
 
 - **Drop:** water; brown from 25 down; the pointer also tells what the canteens hold.
 - **Thermometer:** blue when cold, red when hot; the pointer also tells whether it is wet and where it is going.
-- **Hand:** limbs in the cold's grip: fills with blue as the worst one freezes over 3 hours, dark red once one is dead; the pointer names them. Hidden otherwise.
+- **Hand, foot:** arms and legs in the cold's grip: each fills with blue as the worst of its two freezes over 3 hours, dark red once one is dead; the pointer names them. The hand alone warns from -60, before any freezes. Hidden otherwise and on Light.
 - **Bolt:** stress, and the worst fears.
 - **Star, spiral, cloud:** confident, anxious, gloomy; hidden below 20.
 

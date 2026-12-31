@@ -6,8 +6,5 @@
   "assemblies": [
     "FleshAndFear.dll"
   ],
-  "entry": "FleshAndFear.FleshAndFearMod",
-  "characterSurface": {
-    "file": "items/shaders/frost.glsl"
-  }
+  "entry": "FleshAndFear.FleshAndFearMod"
 }

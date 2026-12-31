@@ -132,9 +132,9 @@ public sealed class FrostTests
         Assert.Equal(person.Dead, read.Dead);
 
         var reading = NeedsReading.Of(read, TestWorld.AllOn());
-        string tip = Gauge.Of(reading).Single(g => g.Id == "limb").Tooltip;
-        Assert.Contains("Frozen: right arm", tip, StringComparison.Ordinal);
-        Assert.Contains("Dead: left leg", tip, StringComparison.Ordinal);
+        string Tip(string id) => Gauge.Of(reading).Single(g => g.Id == id).Tooltip;
+        Assert.Contains("Frozen: right arm", Tip("arm"), StringComparison.Ordinal);
+        Assert.Contains("Dead: left leg", Tip("leg"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -208,58 +208,81 @@ public sealed class FrostTests
     }
 
     [Fact]
-    public void The_hand_shows_only_while_the_cold_takes_a_limb_and_fills_with_it()
+    public void The_hand_and_the_foot_show_only_what_the_cold_takes_and_fill_with_it()
     {
-        static Gauge? Hand(Person person) => Gauge.Of(NeedsReading.Of(person, TestWorld.AllOn())).SingleOrDefault(g => g.Id == "limb");
+        static Gauge[] Icons(Person person, FleshAndFearSettings? settings = null) =>
+            [.. Gauge.Of(NeedsReading.Of(person, settings ?? TestWorld.AllOn())).Where(g => g.Id is "arm" or "leg")];
 
         var person = new Person { Heat = -50 };
-        Assert.Null(Hand(person));
-        person.Heat = -85;
-        var numb = Hand(person)!;
+        Assert.Empty(Icons(person));
+        person.Heat = -95;
+        var numb = Assert.Single(Icons(person));
         Assert.Contains("numb", numb.Tooltip, StringComparison.Ordinal);
         // Nobody loses a limb on Light, so nothing warns of it.
-        var light = TestWorld.AllOn();
-        light.Pace = Pace.Light;
-        Assert.False(light.Deadly);
-        Assert.DoesNotContain(Gauge.Of(NeedsReading.Of(person, light)), g => g.Id == "limb");
+        Assert.Empty(Icons(person, TestWorld.AllOn(Pace.Light)));
+
         person.Frozen[LeftLeg] = 1;
-        var early = Hand(person)!;
-        person.Heat = -95;
+        var early = Assert.Single(Icons(person));
+        Assert.Equal("leg", early.Id);
+        Assert.Contains("left leg", early.Tooltip, StringComparison.Ordinal);
         person.Frozen[LeftLeg] = 3;
-        var full = Hand(person)!;
+        var full = Assert.Single(Icons(person));
         Assert.True(numb.Level < early.Level && early.Level < full.Level && full.Level <= 1);
 
-        person.Frozen[LeftLeg] = 0;
-        person.Dead[LeftLeg] = 20;
-        person.Heat = 0;
-        Assert.NotEqual(full.Colour, Hand(person)!.Colour);
+        person.Dead[0] = 20;
+        var both = Icons(person);
+        Assert.Equal(["arm", "leg"], both.Select(g => g.Id));
+        Assert.NotEqual(both[1].Colour, both[0].Colour);
         Frost.Clear(person);
-        Assert.Null(Hand(person));
+        person.Heat = 0;
+        Assert.Empty(Icons(person));
     }
 
     [Fact]
-    public void Each_step_of_the_cover_has_its_model()
+    public void The_player_is_told_once_which_limb_froze_and_which_died()
     {
-        Assert.Null(Crust.Model(true, -0.2f));
-        Assert.Null(Crust.Model(true, 1));
-        Assert.Contains("dead_arm_1", Crust.Model(true, -0.3f), StringComparison.Ordinal);
-        Assert.Contains("dead_leg_2", Crust.Model(false, -0.6f), StringComparison.Ordinal);
-        Assert.Contains("dead_leg_3", Crust.Model(false, -1), StringComparison.Ordinal);
+        Assert.Equal(["Mu: left leg frozen. Get warm soon to save it."], Frost.Notices("Mu", 0, 0b0100, 0, 0));
+        Assert.Equal(["Mu: left arm dead. Amputate before it poisons the blood."], Frost.Notices("Mu", 0b0101, 0b0100, 0, 0b0001));
+        Assert.Empty(Frost.Notices("Mu", 0b0100, 0b0100, 0b0001, 0b0001));
+        Assert.Empty(Frost.Notices("Mu", 0b0100, 0, 0, 0));
     }
 
     [Fact]
-    public void Dead_flesh_hangs_on_the_limb_and_goes_with_it_but_a_frozen_one_has_nothing()
+    public void Someone_says_it_when_a_limb_freezes()
     {
-        var cold = new CharacterCold();
-        var person = new Person { Heat = -95 };
-        person.Frozen[1] = person.Dead[LeftLeg] = 1;
-        Crust.Show(cold, person);
-        Assert.Equal(["Bip01 L Calf"], cold.BoneMeshes.Select(m => m.Bone));
-        Assert.Contains("dead_leg", cold.BoneMeshes[0].Mesh, StringComparison.Ordinal);
-        Frost.Clear(person);
-        person.Heat = 0;
-        Crust.Show(cold, person);
-        Assert.Empty(cold.BoneMeshes);
+        var (world, _) = TestWorld.New();
+        var said = new HashSet<Voice.Topic>();
+        for (ulong who = 1; who <= 400; who++)
+        {
+            var person = new Person();
+            Freezing(person);
+            var news = Frost.Update(world, who, person, Limbed(), 0, 1);
+            Assert.Equal(person.Frozen.Any(h => h > 0), news is not null);
+            if (news is { } topic) said.Add(topic);
+        }
+
+        Assert.Equal([Voice.Topic.ArmFrozen, Voice.Topic.LegFrozen], said.Order());
+    }
+
+    [Fact]
+    public void The_line_is_heard_over_the_head_the_moment_a_limb_freezes()
+    {
+        TestWorld.New();
+        var system = new NeedsSystem(TestWorld.AllOn(), null, null, (_, _) => Surroundings.Mild);
+        var world = new World(new WorldSettings(), new OpenGroundWalkability((_, _) => 0), [system]);
+        CharacterId[] ids = [.. Enumerable.Range(0, 30).Select(_ => TestWorld.Put(world))];
+        foreach (var id in ids) world.Characters.Cold(id.Slot)!.Medical = Limbed();
+        Person Of(CharacterId id) => system.Book.Of(world.Characters.Cold(id.Slot)!.LastingId);
+        for (int k = 0; k < 1500 && !ids.Any(id => Of(id).Frozen.Any(h => h > 0)); k++)
+        {
+            foreach (var id in ids) (Of(id).Heat, Of(id).ExtremeHours) = (-85, 1.5f);
+            world.RunTicks(NeedsSystem.UpdateTicks);
+        }
+
+        var who = ids.First(id => Of(id).Frozen.Any(h => h > 0));
+        string text = world.Snapshot.Speech.Where(l => l.Speaker == who).Select(l => l.Text).FirstOrDefault() ?? "";
+        Assert.True(text.Contains("feel", StringComparison.Ordinal) || text.Contains("numb", StringComparison.Ordinal) || text.Contains("fingers", StringComparison.Ordinal),
+            $"said {text}, out cold: {TestWorld.MedicalOf(world, who).Unconscious}");
     }
 
     [Fact]

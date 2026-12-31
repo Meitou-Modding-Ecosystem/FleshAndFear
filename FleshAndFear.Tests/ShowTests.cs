@@ -104,7 +104,7 @@ public class ShowTests
     {
         string? root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "FleshAndFear.slnx"))) root = Path.GetDirectoryName(root);
-        var files = Gauge.Of(new NeedsReading(1, 1, 1, Moods: new(50), Cover: new(1))).SelectMany(g =>
+        var files = Gauge.Of(new NeedsReading(1, 1, 1, Moods: new(50), Frozen: 0b0101, Cover: new(1))).SelectMany(g =>
             Enumerable.Range(0, Gauge.Steps + 1).Select(n => (g with { Level = n / (float)Gauge.Steps }).Filled).Append(g.Picture))
             .Concat(new[] { Trend.Warming, Trend.Cooling }.Select(t => new Gauge("", "", 0, default, "") { Arrow = t }.Pointer!.Value.Picture));
 

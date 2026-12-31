@@ -199,10 +199,13 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
             Nerves.CalmingOf(danger, cold.InCombat, cold.InSomething == HeldState.Bed, around.Fire > 0) * Moods.Calm(person) * (_hunted ? WastelandLink.HuntedCalm : 1));
         Feel(world, slot, person, hours, medical, around, danger);
         if (person.Heat <= -Rates.Extreme) Body.Frostbite(medical, hours * _settings.Speed);
+        byte frozenBefore = Frost.Mask(person.Frozen), deadBefore = Frost.Mask(person.Dead);
         // Losing limbs is for the paces that kill.
         var limbs = _settings is { Temperature: true, Deadly: true }
             ? Frost.Update(world, cold.LastingId.Value, person, medical, Clothing.Of(cold).Covered, hours * _settings.Speed) : null;
         if (!_settings.Temperature || !_settings.Deadly) Frost.Clear(person);
+        if (cold.IsPlayer)
+            foreach (string notice in Frost.Notices(cold.Name, frozenBefore, Frost.Mask(person.Frozen), deadBefore, Frost.Mask(person.Dead))) world.PostAbout(cold, notice);
         if (limbs == Voice.Topic.LimbDead)
         {
             Moods.Maim(person);
@@ -256,7 +259,6 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         }
 
         if (person is { DryHours: 0, ExtremeHours: 0 }) person.Told = false;
-        Crust.Show(cold, person);
         NeedEffects.Show(world, who, person);
     }
 

@@ -80,7 +80,6 @@ public sealed class FleshAndFearMod : IMod, IModDataPhase
         var flashes = new FlashLook(context);
         context.AddFrame(frame => flashes.Show(gauges.View = frame.Snapshot.Extra<NeedsView>()));
         GaugeRow.AddDock(context.MeitouUi);
-        FrostLook.Add(context);
         context.AddFrame(new BodySounds(context, settings).Frame);
         context.AddSystem(SystemName, build => new NeedsSystem(settings, build.Data), SystemAnchor.End);
         context.AddSystem(WitnessesName, build => new Witnesses(settings, build.Data?.Relations), SystemAnchor.End);

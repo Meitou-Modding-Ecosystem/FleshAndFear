@@ -46,7 +46,7 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// <summary>
     /// What a person says when the player asks something of it, or needs the player: heard in any crowd.
     /// </summary>
-    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead,
+    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead, Topic.ArmFrozen, Topic.LegFrozen,
         Topic.SmellsGas, Topic.FireFails];
 
     /// <summary>
@@ -104,6 +104,16 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         /// Giving water to someone drying out.
         /// </summary>
         Giving,
+
+        /// <summary>
+        /// An arm froze through.
+        /// </summary>
+        ArmFrozen,
+
+        /// <summary>
+        /// A leg froze through.
+        /// </summary>
+        LegFrozen,
 
         /// <summary>
         /// A frozen limb came back.
@@ -288,8 +298,10 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         [Topic.Boiled] = ["That should be safe to drink now.", "Boiled. Tastes of smoke, but it won't kill me."],
         [Topic.Sick] = ["Ugh... that water was bad.", "My stomach... I should have boiled it."],
         [Topic.Giving] = ["Here. Small sips.", "Drink. Don't you die on me.", "Take mine."],
+        [Topic.ArmFrozen] = ["My arm... I can't feel it. I can't move it.", "My fingers won't close. I need a fire, now."],
+        [Topic.LegFrozen] = ["My leg's gone numb. I can't walk on it.", "I can't feel my foot. Get me to a fire."],
         [Topic.LimbSaved] = ["It burns... good. It's still alive.", "I can move it again."],
-        [Topic.LimbDead] = ["It's gone black. I can't feel it.", "It's dead. Somebody has to take it off."],
+        [Topic.LimbDead] = ["It never woke up. I can't feel a thing.", "It's dead. Somebody has to take it off."],
         [Topic.ManyDead] = ["So many dead...", "What happened here?", "Let's not stay among them."],
         [Topic.Confident] = ["Let them come.", "We're getting good at this."],
         [Topic.Anxious] = ["I keep looking over my shoulder.", "I can't sleep. Something's coming."],

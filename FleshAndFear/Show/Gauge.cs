@@ -83,7 +83,7 @@ public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colou
                 + Feelings.Cold(reading));
         }
 
-        if (Limb(reading) is { } limb) yield return limb;
+        foreach (var limb in LimbIcons(reading)) yield return limb;
 
         if (reading.Stress is { } stress)
         {
@@ -103,27 +103,39 @@ public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colou
     }
 
     /// <summary>
-    /// The hand of someone whose limbs the cold takes: it fills as the worst of them freezes, and turns dark red once one is dead.
+    /// The hand and the foot of someone whose arms and legs the cold takes: each fills as the worst of its two freezes and turns dark red once one is
+    /// dead. Before any freezes the hand alone warns.
     /// </summary>
-    static Gauge? Limb(NeedsReading reading)
+    static IEnumerable<Gauge> LimbIcons(NeedsReading reading)
     {
+        const byte arms = 0b0011, legs = 0b1100;
         var cover = Vector4.Abs(reading.Cover);
-        float worst = MathF.Max(MathF.Max(cover.X, cover.Y), MathF.Max(cover.Z, cover.W));
-        if (worst < LimbShown) return null;
-
-        string tooltip = string.Join(". ", new[]
+        float arm = MathF.Max(cover.X, cover.Y), leg = MathF.Max(cover.Z, cover.W);
+        if ((reading.Frozen | reading.Dead) == 0)
         {
-            reading.Dead == 0 ? "" : $"Dead: {Limbs(reading.Dead)}. Cut it off before it poisons the blood",
-            reading.Frozen == 0 ? "" : $"Frozen: {Limbs(reading.Frozen)}. Warm up soon and it may be saved",
-        }.Where(t => t.Length > 0));
-        return new Gauge("limb", Folder + "/ff_icon_limb.png", Between(0.07f, 0.95f, worst), reading.Dead != 0 ? DeadLimb : Cold,
-            tooltip.Length > 0 ? tooltip : "Hands and feet are going numb. Warm up before they freeze");
+            if (MathF.Max(arm, leg) is var numb && numb >= NumbShown)
+                yield return new Gauge("arm", Folder + "/ff_icon_arm.png", Between(0.07f, 0.95f, numb), Cold, "Hands and feet are going numb. Get warm before they freeze");
+            yield break;
+        }
+
+        foreach (var (id, limbs, worst) in new[] { ("arm", arms, arm), ("leg", legs, leg) })
+        {
+            byte frozen = (byte)(reading.Frozen & limbs), dead = (byte)(reading.Dead & limbs);
+            if ((frozen | dead) == 0) continue;
+
+            string tooltip = string.Join(". ", new[]
+            {
+                dead == 0 ? "" : $"Dead: {Limbs(dead)}. Amputate before it poisons the blood",
+                frozen == 0 ? "" : $"Frozen: {Limbs(frozen)}. Useless until it thaws, and the longer it stays frozen the likelier it dies",
+            }.Where(t => t.Length > 0));
+            yield return new Gauge(id, $"{Folder}/ff_icon_{id}.png", Between(0.07f, 0.95f, worst), dead != 0 ? DeadLimb : Cold, tooltip);
+        }
     }
 
     /// <summary>
-    /// The least cover (<see cref="Weather.Frost.Cover"/>) the hand is shown for.
+    /// The least cover (<see cref="Weather.Frost.Cover"/>) the hand warns from.
     /// </summary>
-    const float LimbShown = 0.05f;
+    const float NumbShown = 0.05f;
 
     static readonly Vector4 DeadLimb = new(0.62f, 0.12f, 0.16f, 1);
 

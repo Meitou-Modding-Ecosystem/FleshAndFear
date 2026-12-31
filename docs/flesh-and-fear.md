@@ -81,9 +81,9 @@ warm air, 150 more at a fire. The Wet effect shows from 30.
 - **Amputation:** hold the right button on the person, "Amputate left leg". The first selected character cuts, within 40 units, awake, with a working arm;
   it may be the same person. 30 blood lost at no Medic skill, 8 at 100, x1.3 on oneself; a first aid kit (20 charges) closes the wound. 30 stress. The
   stump takes the game's prosthetics.
-- **Look:** it grows from the hand or foot up. Below -60 the clothing's ends frost over; frostbitten blotches climb a frozen limb in 3 hours and fade as the body warms
-  up; black flesh climbs a dead one in 12. Clothing frosts over or goes black through a character surface hook (`items/shaders/frost.glsl`), whose number the engine does not give to
-  bare skin, so frostbitten or dead skin, a thin shell full of holes, hangs on the forearm or shin bone (`ItemModels/ice-*`, `dead-*`, three steps each).
+- **Look:** numb and frozen limbs show as the hand icon ("Icons"). A dead one also turns black from the hand or foot up in 12 hours: its clothing through a character
+  surface hook (`items/shaders/frost.glsl`), whose number the engine does not give to bare skin, and its skin by a shell on the forearm or shin bone
+  (`ItemModels/dead-*`, three steps each).
 
 ### Life in the cold
 
@@ -248,7 +248,8 @@ The selected character's needs, not on the medical panel (the game takes four ba
 Each is a small shape (`items/ui`) that fills with colour from below; the pointer over it says the rest.
 
 - **Drop:** water; brown from 25 down; the pointer also tells what the canteens hold.
-- **Thermometer:** blue when cold, red when hot; the pointer also tells whether it is wet, where it is going, and the frozen and dead limbs.
+- **Thermometer:** blue when cold, red when hot; the pointer also tells whether it is wet and where it is going.
+- **Hand:** limbs in the cold's grip: fills with blue as the worst one freezes over 3 hours, dark red once one is dead; the pointer names them. Hidden otherwise.
 - **Bolt:** stress, and the worst fears.
 - **Star, spiral, cloud:** confident, anxious, gloomy; hidden below 20.
 

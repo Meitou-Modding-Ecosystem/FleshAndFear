@@ -114,7 +114,7 @@ public sealed class GaugeRow(string folder) : IUiExtension
     /// </summary>
     public static void AddDock(MeitouUiApi ui)
     {
-        const float full = 6 * DockSide + 5 * DockGap;
+        const float full = 7 * DockSide + 6 * DockGap;
         var options = new MeitouDockOptions("Needs", full, DockSide, HudAnchor.BottomLeft, OffsetX: 16, OffsetY: -330)
         {
             Bare = () => true,

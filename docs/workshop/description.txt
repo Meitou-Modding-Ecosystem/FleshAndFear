@@ -7,7 +7,7 @@ A survival mod where body and mind weigh the same. The world can kill you, and i
 [list]
 [*][b]Thirst.[/b] Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire. With nothing to drink, people walk to a well near them by themselves.
 [*][b]Cold and heat.[/b] Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
-[*][b]Frozen limbs.[/b] Frostbite climbs an arm or a leg little by little. It may thaw. It may die, and then someone has to cut it off.
+[*][b]Frozen limbs.[/b] The cold takes an arm or a leg little by little, and a small hand icon warns you. It may thaw. It may die, and then someone has to cut it off.
 [*][b]Small comforts.[/b] Hot tea by the fire, a wet cloth round the neck.
 [/list]
 

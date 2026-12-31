@@ -40,7 +40,7 @@ public readonly record struct NeedsReading(int? Water, int? Heat, int? Stress, s
             ? (int)MathF.Ceiling(WaterItems.Canteens(inventory).Sum(WaterItems.Left)) : null,
         settings.Thirst && inventory is not null && WaterItems.Canteens(inventory).Any(WaterItems.Dirty),
         Weather.Frost.Mask(person.Frozen), Weather.Frost.Mask(person.Dead),
-        settings.Temperature ? new Vector4(Shown(person, 0), Shown(person, 1), Shown(person, 2), Shown(person, 3)) : default,
+        settings is { Temperature: true, Deadly: true } ? new Vector4(Shown(person, 0), Shown(person, 1), Shown(person, 2), Shown(person, 3)) : default,
         settings.HasMoods ? new Vector3((int)person.Moods[0], (int)person.Moods[1], (int)person.Moods[2]) : default,
         settings.HasColdLife ? (byte)Weather.ColdLife.Stage(person.ColdDays) : (byte)0, person.ColdWorn >= Weather.ColdLife.Worn, (byte)MathF.Ceiling(100 * person.ColdFear),
         settings.Breath ? (byte)person.Winded : (byte)0);

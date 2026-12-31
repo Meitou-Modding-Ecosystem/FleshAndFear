@@ -6,7 +6,7 @@ using Meitou.Simulation;
 namespace FleshAndFear.Show;
 
 /// <summary>
-/// The frostbitten skin of a frozen forearm or shin and the black flesh of a dead one, hung on the bone: a game's shader hook gives no number to bare skin, so
+/// The black flesh of a dead forearm or shin, hung on the bone (a frozen one only has its icon, <see cref="Gauge"/>): a game's shader hook gives no number to bare skin, so
 /// <see cref="FrostLook"/> covers only the clothing. Joined players get them with the character.
 /// </summary>
 public static class Crust
@@ -25,12 +25,12 @@ public static class Crust
     static readonly Vector3 Arm = new(1.25f, -0.9f, 0), Leg = new(2.1f, -0.9f, 0);
 
     /// <summary>
-    /// The models of a limb's frostbite, each covering more of it, from the wrist or ankle up.
+    /// The models of a limb's dead flesh, each covering more of it, from the wrist or ankle up.
     /// </summary>
     const int Stages = 3;
 
     /// <summary>
-    /// The least cover there is a model for: less is only frost on the clothing.
+    /// The least cover there is a model for.
     /// </summary>
     const float Least = 0.25f;
 
@@ -40,10 +40,10 @@ public static class Crust
     /// </summary>
     public static string? Model(bool arm, float cover)
     {
-        if (MathF.Abs(cover) < Least) return null;
+        if (cover > -Least) return null;
 
-        int stage = Math.Clamp((int)MathF.Ceiling((MathF.Abs(cover) - Least) / (1 - Least) * Stages), 1, Stages);
-        string name = $"fleshandfear_{(cover < 0 ? "dead" : "ice")}_{(arm ? "arm" : "leg")}_{stage}";
+        int stage = Math.Clamp((int)MathF.Ceiling((-cover - Least) / (1 - Least) * Stages), 1, Stages);
+        string name = $"fleshandfear_dead_{(arm ? "arm" : "leg")}_{stage}";
         return $"{name}.mesh?{name}_d.dds";
     }
 

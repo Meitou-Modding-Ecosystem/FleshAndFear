@@ -6,7 +6,7 @@ using Meitou.Simulation;
 namespace FleshAndFear.Show;
 
 /// <summary>
-/// Shows frozen and dead limbs on the body and what it wears (items/shaders/frost.glsl): frost for a frozen limb, black flesh for a dead one. It reads the
+/// Darkens what covers a dead limb (items/shaders/frost.glsl); a frozen one only has its icon (<see cref="Gauge"/>). It reads the
 /// view the gauges read, so a joined player sees it too. Display only.
 /// </summary>
 public sealed class FrostLook(CharacterSurface surface)
@@ -39,6 +39,8 @@ public sealed class FrostLook(CharacterSurface surface)
         context.AddFrame(new FrostLook(surface).Frame);
     }
 
+    static Vector4 Dead(Vector4 cover) => Vector4.Min(cover, Vector4.Zero);
+
     void Frame(ModFrame frame)
     {
         if (_world != frame.WorldNumber) _shown.Clear();
@@ -46,12 +48,12 @@ public sealed class FrostLook(CharacterSurface surface)
         if (frame.Snapshot.Extra<NeedsView>() is not { } view) return;
 
         foreach (var (who, reading) in view.Readings)
-            if (reading.Cover != default) _shown.TryAdd(who, default);
+            if (Dead(reading.Cover) != default) _shown.TryAdd(who, default);
 
         float step = (float)frame.Seconds / CoverSeconds;
         foreach (var (who, now) in _shown.ToArray())
         {
-            var target = view.Readings.TryGetValue(who, out var reading) ? reading.Cover : default;
+            var target = view.Readings.TryGetValue(who, out var reading) ? Dead(reading.Cover) : default;
             var next = now + Vector4.Clamp(target - now, new Vector4(-step), new Vector4(step));
             if (next == target && target == default) _shown.Remove(who);
             else _shown[who] = next;

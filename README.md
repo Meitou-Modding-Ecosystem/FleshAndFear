@@ -13,13 +13,13 @@ A survival mod for Kenshi where body and mind weigh the same. The world can kill
 
 - **Thirst.** Carry a canteen on your hip. Fill it at wells, in the rain or from open water, which is foul until you boil it by a fire. With nothing to drink, people walk to a well near them by themselves.
 - **Cold and heat.** Each region has its own days and nights. Wet clothes, wind, shelter, fires, armour and hats all count.
-- **Frozen limbs.** Frostbite climbs an arm or a leg little by little. It may thaw. It may die, and then someone has to cut it off.
+- **Frozen limbs.** The cold takes an arm or a leg little by little, and a small hand icon warns you. It may thaw. It may die, and then someone has to cut it off.
 - **Small comforts.** Hot tea by the fire, a wet cloth round the neck.
 
 | | |
 | --- | --- |
-| ![Three people with frozen arms and legs](docs/images/frozen.jpg) | ![The canteen worn on the hip](docs/images/canteen.jpg) |
-| Frostbite on arms and legs | The canteen is worn, and seen |
+| ![A hand icon filling as limbs freeze, then dark red with a blackened leg](docs/images/frozen.jpg) | ![The canteen worn on the hip](docs/images/canteen.jpg) |
+| The hand warns of freezing limbs; a dead one turns black | The canteen is worn, and seen |
 | ![The menu to amputate a dead arm](docs/images/amputate.jpg) | ![Tea and a cooling cloth in the inventory](docs/images/tea-and-cloth.jpg) |
 | A dead limb has to go | Tea against the cold, a wet cloth against the heat |
 

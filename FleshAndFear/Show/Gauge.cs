@@ -80,8 +80,10 @@ public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colou
             yield return new Gauge("heat", Folder + "/ff_icon_heat.png", Between(0.2f, 0.93f, (heat + 100) / 200f),
                 Vector4.Lerp(Mild, heat < 0 ? Cold : Hot, Math.Clamp(MathF.Abs(heat) / 60f, 0, 1)),
                 $"Temperature: {Feelings.Heat(heat)}" + (reading.Wet ? ", wet" : "") + Feelings.Trend(reading.Trend)
-                + Limbs("Frozen", reading.Frozen) + Limbs("Dead", reading.Dead) + Feelings.Cold(reading));
+                + Feelings.Cold(reading));
         }
+
+        if (Limb(reading) is { } limb) yield return limb;
 
         if (reading.Stress is { } stress)
         {
@@ -100,7 +102,32 @@ public sealed record Gauge(string Id, string Picture, float Level, Vector4 Colou
         }
     }
 
-    static string Limbs(string what, byte limbs) => limbs == 0 ? "" : $". {what}: {string.Join(", ", Weather.Frost.Named(limbs))}";
+    /// <summary>
+    /// The hand of someone whose limbs the cold takes: it fills as the worst of them freezes, and turns dark red once one is dead.
+    /// </summary>
+    static Gauge? Limb(NeedsReading reading)
+    {
+        var cover = Vector4.Abs(reading.Cover);
+        float worst = MathF.Max(MathF.Max(cover.X, cover.Y), MathF.Max(cover.Z, cover.W));
+        if (worst < LimbShown) return null;
+
+        string tooltip = string.Join(". ", new[]
+        {
+            reading.Dead == 0 ? "" : $"Dead: {Limbs(reading.Dead)}. Cut it off before it poisons the blood",
+            reading.Frozen == 0 ? "" : $"Frozen: {Limbs(reading.Frozen)}. Warm up soon and it may be saved",
+        }.Where(t => t.Length > 0));
+        return new Gauge("limb", Folder + "/ff_icon_limb.png", Between(0.07f, 0.95f, worst), reading.Dead != 0 ? DeadLimb : Cold,
+            tooltip.Length > 0 ? tooltip : "Hands and feet are going numb. Warm up before they freeze");
+    }
+
+    /// <summary>
+    /// The least cover (<see cref="Weather.Frost.Cover"/>) the hand is shown for.
+    /// </summary>
+    const float LimbShown = 0.05f;
+
+    static readonly Vector4 DeadLimb = new(0.62f, 0.12f, 0.16f, 1);
+
+    static string Limbs(byte limbs) => string.Join(", ", Weather.Frost.Named(limbs));
 
     static float Between(float low, float high, float part) => low + (high - low) * Math.Clamp(part, 0, 1);
 

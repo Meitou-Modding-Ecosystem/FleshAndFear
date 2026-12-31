@@ -132,7 +132,7 @@ public sealed class FrostTests
         Assert.Equal(person.Dead, read.Dead);
 
         var reading = NeedsReading.Of(read, TestWorld.AllOn());
-        string tip = Gauge.Of(reading).Single(g => g.Id == "heat").Tooltip;
+        string tip = Gauge.Of(reading).Single(g => g.Id == "limb").Tooltip;
         Assert.Contains("Frozen: right arm", tip, StringComparison.Ordinal);
         Assert.Contains("Dead: left leg", tip, StringComparison.Ordinal);
     }
@@ -208,23 +208,54 @@ public sealed class FrostTests
     }
 
     [Fact]
+    public void The_hand_shows_only_while_the_cold_takes_a_limb_and_fills_with_it()
+    {
+        static Gauge? Hand(Person person) => Gauge.Of(NeedsReading.Of(person, TestWorld.AllOn())).SingleOrDefault(g => g.Id == "limb");
+
+        var person = new Person { Heat = -50 };
+        Assert.Null(Hand(person));
+        person.Heat = -85;
+        var numb = Hand(person)!;
+        Assert.Contains("numb", numb.Tooltip, StringComparison.Ordinal);
+        // Nobody loses a limb on Light, so nothing warns of it.
+        var light = TestWorld.AllOn();
+        light.Pace = Pace.Light;
+        Assert.False(light.Deadly);
+        Assert.DoesNotContain(Gauge.Of(NeedsReading.Of(person, light)), g => g.Id == "limb");
+        person.Frozen[LeftLeg] = 1;
+        var early = Hand(person)!;
+        person.Heat = -95;
+        person.Frozen[LeftLeg] = 3;
+        var full = Hand(person)!;
+        Assert.True(numb.Level < early.Level && early.Level < full.Level && full.Level <= 1);
+
+        person.Frozen[LeftLeg] = 0;
+        person.Dead[LeftLeg] = 20;
+        person.Heat = 0;
+        Assert.NotEqual(full.Colour, Hand(person)!.Colour);
+        Frost.Clear(person);
+        Assert.Null(Hand(person));
+    }
+
+    [Fact]
     public void Each_step_of_the_cover_has_its_model()
     {
-        Assert.Null(Crust.Model(true, 0.2f));
-        Assert.Contains("ice_arm_1", Crust.Model(true, 0.3f), StringComparison.Ordinal);
-        Assert.Contains("ice_leg_2", Crust.Model(false, 0.6f), StringComparison.Ordinal);
+        Assert.Null(Crust.Model(true, -0.2f));
+        Assert.Null(Crust.Model(true, 1));
+        Assert.Contains("dead_arm_1", Crust.Model(true, -0.3f), StringComparison.Ordinal);
+        Assert.Contains("dead_leg_2", Crust.Model(false, -0.6f), StringComparison.Ordinal);
         Assert.Contains("dead_leg_3", Crust.Model(false, -1), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Ice_and_dead_flesh_hang_on_the_limb_and_go_with_it()
+    public void Dead_flesh_hangs_on_the_limb_and_goes_with_it_but_a_frozen_one_has_nothing()
     {
         var cold = new CharacterCold();
         var person = new Person { Heat = -95 };
         person.Frozen[1] = person.Dead[LeftLeg] = 1;
         Crust.Show(cold, person);
-        Assert.Equal(["Bip01 R Forearm", "Bip01 L Calf"], cold.BoneMeshes.Select(m => m.Bone));
-        Assert.Contains("ice_arm", cold.BoneMeshes[0].Mesh, StringComparison.Ordinal);
+        Assert.Equal(["Bip01 L Calf"], cold.BoneMeshes.Select(m => m.Bone));
+        Assert.Contains("dead_leg", cold.BoneMeshes[0].Mesh, StringComparison.Ordinal);
         Frost.Clear(person);
         person.Heat = 0;
         Crust.Show(cold, person);

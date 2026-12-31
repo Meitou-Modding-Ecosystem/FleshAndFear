@@ -160,6 +160,18 @@ Each person remembers each kind it met: an animal by race, a person by faction, 
 
 A fall is blamed on whoever struck last, within a game hour; fainting of a need blames nobody.
 
+## Standing
+
+What courage and flight do to a name among the player's own people (`Mind/Standing.cs`). Only awake companions who see it, within 600, or hear it within 150
+in the same place; not animals.
+
+- **Left behind:** someone panics and runs while a companion lies there, not carried and not in a bed: -8 trust, -6 respect, -3 warmth toward the runner, and
+  one of those who saw says so. Running with nobody down costs nothing.
+- **A fear beaten:** +6 respect, +3 trust, +1 warmth toward who beat it.
+
+[Living Voices](https://github.com/teppuM/Kenshi-Mods-by-Jame) keeps these opinions (`RecordEventByName`) and shapes them by personality. Without it only the
+line remains: this mod has no reputation of its own, and nothing here enters the save.
+
 ## Spoken lines
 
 People say over their heads what they fear and feel (`Mind/Voice.cs`); *Spoken lines* in the settings turns all of it off. A crowd shares its room

@@ -249,7 +249,7 @@ public sealed class Witnesses(FleshAndFearSettings settings, FactionRelations? r
         {
             float far = Vector3.Distance(table.Next[slot].Position, body);
             if (slot == victim || far > Sight || !table.Next[slot].Alive || table.Next[slot].Dormant || table.Cold(slot) is not { } cold) continue;
-            if (Minds(cold, fallen.Faction, doer.Faction) && Awake(cold) && Notices(world, slot, by, far)) near.Add((far, slot));
+            if (Minds(cold, fallen.Faction, doer.Faction) && Awake(cold) && (sees?.Invoke(world, slot, by) ?? Notices(world, slot, by, far))) near.Add((far, slot));
         }
 
         var doing = world.LastingIds.GetOrGive(culprit);
@@ -286,12 +286,13 @@ public sealed class Witnesses(FleshAndFearSettings settings, FactionRelations? r
         return relations is null || (victim < 0 || !relations.IsHostile(cold.Faction, victim)) && !relations.IsHostile(cold.Faction, culprit);
     }
 
-    static bool Awake(CharacterCold cold) => cold is { Medical: { Dead: false, Incapacitated: false }, InSomething: not HeldState.Bed };
+    internal static bool Awake(CharacterCold cold) => cold is { Medical: { Dead: false, Incapacitated: false }, InSomething: not HeldState.Bed };
 
-    bool Notices(World world, int looker, int culprit, float far)
+    /// <summary>
+    /// Whether <paramref name="looker"/> hears <paramref name="culprit"/> close by or sees it.
+    /// </summary>
+    internal static bool Notices(World world, int looker, int culprit, float far)
     {
-        if (sees is not null) return sees(world, looker, culprit);
-
         var next = world.Characters.Next;
         return far <= Hearing && world.Sight.LocationOf(looker) == world.Sight.LocationOf(culprit)
             || world.Sight.Sees(looker, culprit, next[looker].Position, next[culprit].Position, Sight) > 0;

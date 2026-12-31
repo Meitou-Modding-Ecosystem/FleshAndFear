@@ -46,7 +46,7 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     /// <summary>
     /// What a person says when the player asks something of it, or needs the player: heard in any crowd.
     /// </summary>
-    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead, Topic.ArmFrozen, Topic.LegFrozen,
+    static readonly HashSet<Topic> Answers = [Topic.Tea, Topic.TeaNeedsFire, Topic.TeaEnough, Topic.Cooled, Topic.NotHot, Topic.NeedsWater, Topic.Drunk, Topic.LimbDead, Topic.LeftBehind, Topic.ArmFrozen, Topic.LegFrozen,
         Topic.SmellsGas, Topic.FireFails];
 
     /// <summary>
@@ -143,6 +143,11 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         /// Many dead lie around.
         /// </summary>
         ManyDead,
+
+        /// <summary>
+        /// Someone ran in panic and left a companion lying.
+        /// </summary>
+        LeftBehind,
 
         /// <summary>
         /// A bottle emptied.
@@ -302,6 +307,7 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
         [Topic.LegFrozen] = ["My leg's gone numb. I can't walk on it.", "I can't feel my foot. Get me to a fire."],
         [Topic.LimbSaved] = ["It burns... good. It's still alive.", "I can move it again."],
         [Topic.LimbDead] = ["It never woke up. I can't feel a thing.", "It's dead. Somebody has to take it off."],
+        [Topic.LeftBehind] = ["They ran. They just left them lying there.", "Come back! You can't leave them like that!", "So that's who you are when it counts."],
         [Topic.ManyDead] = ["So many dead...", "What happened here?", "Let's not stay among them."],
         [Topic.Confident] = ["Let them come.", "We're getting good at this."],
         [Topic.Anxious] = ["I keep looking over my shoulder.", "I can't sleep. Something's coming."],
@@ -355,6 +361,14 @@ public sealed class Voice(FleshAndFearSettings? settings = null)
     public void Say(World world, int slot, Topic topic, int? line = null) =>
         Say(world, world.Characters.IdOf(slot), About[topic], "", always: topic is not (Topic.AcidWater or Topic.ManyDead or Topic.FireFails or Topic.SmellsGas or Topic.Winded or Topic.LosingThem or Topic.Overheating), small: Small.Contains(topic), line,
             answer: Answers.Contains(topic));
+
+    /// <summary>
+    /// The first of <paramref name="slots"/> with no line over its head says something about <paramref name="topic"/>; the first of all when each has one.
+    /// </summary>
+    public void SayOne(World world, IReadOnlyList<int> slots, Topic topic)
+    {
+        if (slots.Count > 0) Say(world, slots.Cast<int?>().FirstOrDefault(slot => !Busy(world, world.Characters.IdOf(slot!.Value))) ?? slots[0], topic);
+    }
 
     void Say(World world, CharacterId who, string[] lines, string kind, bool always, bool small, int? line = null, bool answer = false)
     {

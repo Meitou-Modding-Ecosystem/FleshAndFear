@@ -239,8 +239,8 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
             Journal.Note(world, cold, person, _settings, "panics");
             _voice.Panic(world, who);
             FleshAndFearApi.Tell(world, who, FleshAndFearApi.Panicked);
+            _voice.SayOne(world, Standing.Fled(world, slot), Voice.Topic.LeftBehind);
         }
-
 
         if (!down && !danger.Any) _voice.Weather(world, who, heat, person.Heat, wet, person.Wet);
 
@@ -345,6 +345,7 @@ public sealed class NeedsSystem : ISnapshotSource, IStateHashed, IModSaveData, I
         if (_nerves.KindOf(world, hit.Victim) is not { } beaten || !Nerves.Won(winner, beaten)) return;
 
         _voice.Overcome(world, hit.Attacker, beaten.Name, beaten.IsOne);
+        if (world.Characters.TryResolveNext(hit.Attacker, out int by)) Standing.Overcame(world, by);
         FleshAndFearApi.Tell(world, hit.Attacker, FleshAndFearApi.Overcame, beaten.Name);
     }
 
